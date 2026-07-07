@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>RACADAFE — Proyectos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #F7F6F2; --surface: #FFFFFF; --border: #E4E2DA; --border-strong: #C8C5BB;
+  --text: #1A1917; --text-secondary: #5C5A55; --text-muted: #9B9891;
+  --accent: #1A5C38; --accent-light: #E6F2EC;
+  --prod: #1D9E75; --fact: #2669B0; --cobro: #6B5DD3;
+  --radius: 10px; --font: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; }
+.app { max-width: 420px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+.desktop-layout { display: flex; flex-direction: column; padding: 14px 14px 80px; gap: 0; }
+.desktop-sidebar { width: 100%; }
+.desktop-main { width: 100%; }
+.proj-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
+
+/* RESPONSIVE DESKTOP */
+@media (min-width: 768px) {
+  .app { max-width: 100%; }
+  .bottom-nav { width: 100%; left: 0; transform: none; }
+  .topbar { padding: 13px 32px; }
+  .desktop-layout { display: flex; flex-direction: column; padding: 20px 32px 80px; gap: 0; }
+  .desktop-sidebar { width: 100%; }
+  .desktop-main { width: 100%; }
+  .proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .proj-grid .project-card { margin-bottom: 0; }
+  .filters-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+  .filters-row > * { flex: 1; min-width: 160px; }
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 1200px) {
+  .proj-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* LOGIN */
+.login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 32px 24px; background: var(--bg); }
+.login-logo { font-size: 28px; font-weight: 700; color: var(--accent); letter-spacing: .06em; margin-bottom: 4px; }
+.login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 36px; }
+.login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 340px; }
+.login-card .form-group { margin-bottom: 14px; }
+.login-card .form-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+.login-card .form-input { width: 100%; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; font-family: var(--font); background: var(--bg); color: var(--text); outline: none; }
+.login-card .form-input:focus { border-color: var(--accent); }
+.login-error { font-size: 12px; color: #C0392B; margin-bottom: 12px; text-align: center; display: none; }
+.login-error.show { display: block; }
+.btn-login { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font); margin-top: 4px; }
+.btn-login:hover { opacity: .88; }
+
+/* TOPBAR */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 13px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 100; }
+.topbar-logo { font-size: 17px; font-weight: 600; letter-spacing: .04em; color: var(--accent); flex: 1; }
+.topbar-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; cursor: pointer; }
+.av-socio { background: #FDF2FF; color: #6B21A8; }
+.av-admin { background: #EEF0FD; color: #3730A3; }
+.av-ventas { background: #E6F2EC; color: #1A5C38; }
+.av-ctrl { background: #FEF3C7; color: #92400E; }
+
+.content { flex: 1; overflow-y: auto; padding: 14px 14px 80px; }
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 420px; background: var(--surface); border-top: 1px solid var(--border); display: flex; z-index: 100; }
+.nav-btn { flex: 1; padding: 10px 4px 8px; border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--text-muted); font-family: var(--font); transition: color .15s; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn i { font-size: 22px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.stats-grid { display: flex; flex-wrap: nowrap; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.stats-grid::-webkit-scrollbar { display: none; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; flex: 1 1 0; min-width: 108px; }
+.stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-align: center; }
+.stat-value { font-size: 22px; font-weight: 600; text-align: center; }
+
+.filtro-row { display: flex; flex-wrap: nowrap; gap: 10px; align-items: flex-end; margin-bottom: 0; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.filtro-row::-webkit-scrollbar { display: none; }
+.filtro-group { display: flex; flex-direction: column; gap: 7px; flex: 1 1 0; min-width: 120px; }
+.filtro-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: #9C6B45; text-align: center; white-space: nowrap; }
+.filtro-select-wrap, .filtro-input-wrap { position: relative; display: flex; }
+.filtro-select, .filtro-input { border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 13px; font-size: 13px; font-family: var(--font); background: var(--surface); color: var(--text); outline: none; cursor: pointer; width: 100%; height: 40px; box-sizing: border-box; transition: border-color .15s, box-shadow .15s; }
+.filtro-select { appearance: none; -webkit-appearance: none; padding-right: 30px; }
+.filtro-select-wrap .ti { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); pointer-events: none; }
+.filtro-input-wrap .ti { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-muted); pointer-events: none; }
+.filtro-input-wrap input.filtro-input { padding-left: 32px; cursor: text; }
+.filtro-select:hover, .filtro-input:hover { border-color: var(--border-strong); }
+.filtro-select:focus, .filtro-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.filtro-btn { border: 1px solid var(--border); border-radius: 20px; padding: 0 15px; height: 40px; font-size: 13px; font-family: var(--font); background: var(--surface); color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s, color .15s; display: flex; align-items: center; gap: 6px; }
+.filtro-btn:hover { border-color: var(--border-strong); }
+.filtro-btn.active { background: #FEF2F2; color: #DC2626; border-color: #FECACA; font-weight: 600; }
+.filtro-divider { height: 3px; background: #2C1810; border-radius: 2px; margin: 14px 0; }
+@media (max-width: 767px) {
+  .filtro-row { flex-wrap: wrap; overflow-x: visible; }
+  .filtro-group { min-width: 140px; }
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip { border: 1px solid var(--border); background: var(--surface); border-radius: 20px; padding: 5px 13px; font-size: 12px; white-space: nowrap; cursor: pointer; color: var(--text-secondary); font-family: var(--font); transition: all .15s; }
+.filter-chip.active { background: var(--accent-light); border-color: #A7D3B8; color: var(--accent); font-weight: 500; }
+
+.report-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; scrollbar-width: none; }
+.report-tabs::-webkit-scrollbar { display: none; }
+.report-tab-btn { flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); border-radius: 20px; padding: 8px 14px; font-size: 13px; font-family: var(--font); color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: all .15s; }
+.report-tab-btn:hover { border-color: var(--border-strong); }
+.report-tab-btn.active { background: var(--accent-light); border-color: #A7D3B8; color: var(--accent); font-weight: 600; }
+.report-subview { display: none; }
+.report-subview.active { display: block; }
+
+.rep-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.rep-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rep-table th, .rep-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.rep-table thead tr.rep-table-head th { background: var(--bg); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); cursor: pointer; user-select: none; }
+.rep-table thead tr.rep-table-head th:hover { color: var(--accent); }
+.rep-table thead tr.rep-table-filters th { background: var(--surface); padding: 4px 6px; }
+.rep-table thead tr.rep-table-filters select,
+.rep-table thead tr.rep-table-filters input { width: 100%; font-size: 11px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); box-sizing: border-box; font-family: var(--font); }
+.rep-table tbody tr { cursor: pointer; }
+.rep-table tbody tr:hover { background: var(--accent-light); }
+
+.project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.project-card:hover { border-color: var(--border-strong); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.fab-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.fab-RCDF  { background: #009E73; }
+.fab-LUIS  { background: #0072B2; }
+.fab-MyD   { background: #D55E00; }
+.fab-ANEXO { background: #CC79A7; }
+.fab-PABLO { background: #E6B800; }
+.proj-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 11px; gap: 8px; }
+.proj-num { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 2px; }
+.proj-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.proj-client { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.proj-entrega { font-size: 11px; color: var(--text-muted); margin-top: 4px; display:flex; align-items:center; gap:4px; }
+.proj-entrega.vence-pronto { color: #B45309; font-weight:500; }
+.proj-entrega.vencido { color: #C0392B; font-weight:500; }
+
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.badge-presupuesto    { background: #F0F0FF; color: #4338CA; }
+.badge-presup-enviado { background: #EFF6FF; color: #1D4ED8; }
+.badge-presup-ok      { background: #F0FDF4; color: #166534; }
+.badge-a-documentar   { background: #FFF3E0; color: #E65100; }
+.badge-documentacion  { background: #FFF7ED; color: #C2410C; }
+.badge-fabricacion    { background: #FFFBEB; color: #B45309; }
+.badge-fabricado      { background: #ECFDF5; color: #065F46; }
+.badge-inst-prog      { background: #F0FDFA; color: #0F766E; }
+.badge-inst-ok        { background: #D1FAE5; color: #064E3B; }
+.badge-inst-obs       { background: #FEE2E2; color: #991B1B; }
+.badge-finalizado     { background: #EDE9FE; color: #4C1D95; }
+.badge-cancelado      { background: #F3F4F6; color: #6B7280; }
+
+.etapa-pipeline { display: flex; align-items: center; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.etapa-pipeline::-webkit-scrollbar { display: none; }
+.etapa-step { flex-shrink: 0; width: 22px; height: 6px; border-radius: 3px; background: var(--border); margin-right: 3px; }
+.etapa-step.done { background: var(--accent); }
+.etapa-step.current { background: #F59E0B; }
+.etapa-step.cancelado { background: #9CA3AF; }
+
+.prog-row { margin-bottom: 7px; }
+.prog-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.prog-label span:last-child { color: var(--text); font-weight: 500; }
+.prog-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; }
+.fill-prod { background: var(--prod); }
+.fill-fact { background: var(--fact); }
+.fill-cobro { background: var(--cobro); }
+.proj-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.obs-count { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+
+.back-btn { background: transparent; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; padding: 0; margin-bottom: 14px; font-family: var(--font); }
+.detail-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.detail-section-title { font-size:12px; font-weight:700; color:#fff; margin:-14px -14px 14px -14px; text-transform:uppercase; letter-spacing:.1em; background:#2C1810; padding:10px 14px; text-align:center; }
+.prog-row-lg { margin-bottom: 13px; }
+.prog-row-lg:last-child { margin-bottom: 0; }
+.prog-label-lg { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; align-items: center; }
+.prog-label-lg span:last-child { font-weight: 600; }
+.prog-track-lg { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+.prog-fill-lg { height: 100%; border-radius: 5px; }
+.slider-wrap { margin-top: 6px; }
+.slider-wrap input[type=range] { width: 100%; accent-color: var(--accent); height: 4px; cursor: pointer; }
+
+.etapas-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.etapa-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); cursor: pointer; font-family: var(--font); font-size: 13px; color: var(--text-secondary); transition: all .15s; text-align: left; }
+.etapa-btn.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.etapa-btn .etapa-num { font-size: 11px; font-weight: 600; color: var(--text-muted); width: 18px; flex-shrink: 0; }
+.etapa-btn.selected .etapa-num { color: var(--accent); }
+
+.obs-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.obs-item:last-child { border-bottom: none; }
+.obs-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.obs-user { font-size: 12px; font-weight: 600; }
+.obs-role { font-size: 11px; color: var(--text-muted); }
+.obs-time { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+.obs-text { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+.obs-input-area { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.obs-input-area textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; font-family: var(--font); background: var(--bg); color: var(--text); resize: none; height: 72px; outline: none; transition: border-color .15s; }
+.obs-input-area textarea:focus { border-color: var(--accent); }
+.obs-footer { display: flex; justify-content: flex-end; margin-top: 8px; }
+.btn-primary { background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 7px 18px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--font); transition: opacity .15s; }
+.btn-primary:hover { opacity: .88; }
+.btn-secondary { background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 7px 16px; font-size: 13px; cursor: pointer; color: var(--text); font-family: var(--font); }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 18px 18px 0 0; padding: 20px 16px 36px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.form-group { margin-bottom: 13px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+.form-input { width: 100%; border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; font-size: 14px; font-family: var(--font); background: var(--bg); color: var(--text); outline: none; }
+.form-input:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.kpi-lbl { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+.kpi-val { font-size: 20px; font-weight: 600; }
+
+.loading { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
+.loading i { font-size: 32px; display: block; margin-bottom: 10px; }
+.empty { text-align: center; padding: 32px 20px; color: var(--text-muted); font-size: 14px; }
+.section-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 14px 0 8px; }
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1A1917; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 300; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+.user-menu { position: absolute; top: 60px; right: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; z-index: 200; box-shadow: 0 4px 16px rgba(0,0,0,.1); display: none; min-width: 180px; }
+.user-menu.open { display: block; }
+.user-menu-name { font-size: 13px; font-weight: 600; padding: 6px 10px 2px; }
+.user-menu-role { font-size: 11px; color: var(--text-muted); padding: 0 10px 8px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+.user-menu-btn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; color: #C0392B; }
+.user-menu-btn:hover { background: var(--bg); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen" style="background:linear-gradient(135deg,#1A1208 0%,#2C1810 40%,#1A3020 100%);min-height:100vh">
+  <div style="text-align:center;margin-bottom:40px">
+    <div style="font-size:36px;font-weight:800;color:#fff;letter-spacing:.15em;text-shadow:0 4px 16px rgba(0,0,0,.4)">RACADAFE</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.25em;text-transform:uppercase;margin-top:6px">Gestor de Proyectos</div>
+    <div style="width:60px;height:2px;background:rgba(255,255,255,.2);margin:16px auto 0"></div>
+  </div>
+  <div class="login-card" style="box-shadow:0 20px 60px rgba(0,0,0,.4);border:none">
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="login-email" type="email" placeholder="Tu email" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contraseña</label>
+      <input class="form-input" id="login-pass" type="password" placeholder="Tu contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-error" id="login-error">Email o contraseña incorrectos</div>
+    <button class="btn-login" onclick="doLogin()">Ingresar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="main-app" style="display:none">
+  <div class="topbar" style="position:relative;background:linear-gradient(135deg,#1A1208 0%,#2C1810 50%,#1A3020 100%);padding:16px 20px">
+    <div style="flex:1;text-align:center">
+      <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:.12em;text-shadow:0 2px 8px rgba(0,0,0,.3)">RACADAFE</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.2em;text-transform:uppercase;margin-top:2px">Gestor de Proyectos</div>
+    </div>
+    <div class="avatar" id="topbar-avatar" onclick="toggleUserMenu()" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);border:2px solid rgba(255,255,255,.3)"></div>
+    <div class="user-menu" id="user-menu">
+      <div class="user-menu-name" id="menu-name"></div>
+      <div class="user-menu-role" id="menu-role"></div>
+      <div class="user-menu-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Cerrar sesión</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="desktop-layout">
+        <!-- FILA 1: CONTADORES -->
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Total</div><div class="stat-value" id="st-activos" style="color:var(--accent);font-size:18px">—</div><div class="stat-submonto" id="st-activos-monto" style="font-size:10px;color:var(--text-muted);margin-top:2px">—</div></div>
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Presupuesto</div><div class="stat-value" id="st-prod" style="color:#4338CA;font-size:18px">—</div><div class="stat-submonto" id="st-prod-monto" style="font-size:10px;color:var(--text-muted);margin-top:2px">—</div></div>
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Documentación</div><div class="stat-value" id="st-doc" style="color:#C2410C;font-size:18px">—</div><div class="stat-submonto" id="st-doc-monto" style="font-size:10px;color:var(--text-muted);margin-top:2px">—</div></div>
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Fabricación</div><div class="stat-value" id="st-fab" style="color:#B45309;font-size:18px">—</div><div class="stat-submonto" id="st-fab-monto" style="font-size:10px;color:var(--text-muted);margin-top:2px">—</div></div>
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Instalación</div><div class="stat-value" id="st-cobro" style="color:#0F766E;font-size:18px">—</div><div class="stat-submonto" id="st-cobro-monto" style="font-size:10px;color:var(--text-muted);margin-top:2px">—</div></div>
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Finalizados</div><div class="stat-value" id="st-final" style="color:#4C1D95;font-size:18px">—</div><div class="stat-submonto" id="st-final-monto" style="font-size:10px;color:var(--text-muted);margin-top:2px">—</div></div>
+          <div class="stat-card"><div class="stat-label" style="font-size:10px">Cancelados</div><div class="stat-value" id="st-cancel" style="color:#6B7280;font-size:18px">—</div></div>
+        </div>
+
+
+        <!-- SEPARADOR -->
+        <div class="filtro-divider"></div>
+
+        <!-- FILTROS EN FILA -->
+        <div class="filtro-row">
+          <div class="filtro-group" style="min-width:160px">
+            <label class="filtro-label">Buscar</label>
+            <div class="filtro-input-wrap">
+              <i class="ti ti-search"></i>
+              <input class="filtro-input" id="filtro-busqueda" oninput="filterBusqueda(this)" placeholder="Buscar proyecto...">
+            </div>
+          </div>
+          <div class="filtro-group">
+            <label class="filtro-label">Etapa</label>
+            <div class="filtro-select-wrap">
+              <select class="filtro-select" id="filtro-etapa" onchange="filterProjSelect(this)">
+                <option value="todos">Todas</option>
+                <option value="presupuesto">En presupuesto</option>
+                <option value="presup_enviado">Presupuesto enviado</option>
+                <option value="presup_ok">Presupuesto OK</option>
+                <option value="documentacion">En documentación</option>
+                <option value="documentado">Documentado</option>
+                <option value="fabricacion">En fabricación</option>
+                <option value="fabricado">Fabricado</option>
+                <option value="inst_prog">Instalación programada</option>
+                <option value="inst_obs">Inst. finalizada con obs.</option>
+                <option value="inst_ok">Inst. finalizada sin obs.</option>
+                <option value="finalizado">Finalizado</option>
+                <option value="cancelado">Cancelados</option>
+              </select>
+              <i class="ti ti-chevron-down"></i>
+            </div>
+          </div>
+          <div class="filtro-group">
+            <label class="filtro-label">Tipo</label>
+            <div class="filtro-select-wrap">
+              <select class="filtro-select" id="filtro-tipo" onchange="filterTipoSelect(this)">
+                <option value="todos">Todos</option>
+                <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+                <option value="Comerciales">Comerciales</option>
+                <option value="Muebles de Cocina">Muebles de Cocina</option>
+                <option value="Muebles Especiales">Muebles Especiales</option>
+                <option value="Edificios">Edificios</option>
+              </select>
+              <i class="ti ti-chevron-down"></i>
+            </div>
+          </div>
+          <div class="filtro-group">
+            <label class="filtro-label">Fabricación</label>
+            <div class="filtro-select-wrap">
+              <select class="filtro-select" id="filtro-fab" onchange="filterFabSelect(this)">
+                <option value="todos">Todos</option>
+                <option value="RCDF">🟢 RCDF</option>
+                <option value="LUIS">🔵 LUIS</option>
+                <option value="MyD">🟠 MyD</option>
+                <option value="ANEXO">🟣 ANEXO</option>
+                <option value="PABLO">🟡 PABLO</option>
+                <option value="">Sin asignar</option>
+              </select>
+              <i class="ti ti-chevron-down"></i>
+            </div>
+          </div>
+          <div class="filtro-group">
+            <label class="filtro-label">Estudio</label>
+            <div class="filtro-select-wrap">
+              <select class="filtro-select" id="filtro-estudio" onchange="filterEstudioSelect(this)">
+                <option value="todos">Todos</option>
+              </select>
+              <i class="ti ti-chevron-down"></i>
+            </div>
+          </div>
+          <div class="filtro-group">
+            <label class="filtro-label">Mes</label>
+            <div class="filtro-select-wrap">
+              <select class="filtro-select" id="filtro-mes" onchange="filterMesSelect(this)">
+                <option value="todos">Todos</option>
+              </select>
+              <i class="ti ti-chevron-down"></i>
+            </div>
+          </div>
+          <div class="filtro-group" style="min-width:104px">
+            <label class="filtro-label">Desde</label>
+            <input class="filtro-input" type="date" id="filtro-desde" onchange="filterFechas()" style="cursor:text;padding-left:13px">
+          </div>
+          <div class="filtro-group" style="min-width:104px">
+            <label class="filtro-label">Hasta</label>
+            <input class="filtro-input" type="date" id="filtro-hasta" onchange="filterFechas()" style="cursor:text;padding-left:13px">
+          </div>
+          <div class="filtro-group" style="min-width:auto;flex:none">
+            <label class="filtro-label">&nbsp;</label>
+            <button id="btn-pendientes-filtro" class="filtro-btn" onclick="toggleFiltroPendientes()"><i class="ti ti-alert-triangle" style="font-size:14px"></i>Con pendientes</button>
+          </div>
+          <div class="filtro-group" style="min-width:auto;flex:none">
+            <label class="filtro-label">&nbsp;</label>
+            <button class="filtro-btn" onclick="limpiarFiltros()" style="color:var(--text-muted)"><i class="ti ti-x" style="font-size:13px"></i>Limpiar</button>
+          </div>
+        </div>
+
+        <!-- SEPARADOR -->
+        <div class="filtro-divider"></div>
+
+        <!-- PROYECTOS -->
+        <div class="proj-grid" id="proj-list"><div class="loading"><i class="ti ti-loader"></i>Cargando proyectos...</div></div>
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="view" id="view-detail">
+      <button class="back-btn" onclick="goBack()"><i class="ti ti-arrow-left" style="font-size:18px"></i> Proyectos</button>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- MIS PENDIENTES -->
+    <div class="view" id="view-pendientes">
+      <div class="section-title">Mis observaciones pendientes</div>
+      <div id="pendientes-list"><div class="loading"><i class="ti ti-loader"></i>Cargando...</div></div>
+    </div>
+
+    <!-- REPORTES -->
+    <div class="view" id="view-reportes">
+
+      <!-- SOLAPAS DE REPORTES -->
+      <div class="report-tabs">
+        <button class="report-tab-btn active" data-reptab="general" onclick="switchReportTab('general')">📊 General</button>
+        <button class="report-tab-btn" data-reptab="financiero" onclick="switchReportTab('financiero')">💰 Financiero</button>
+        <button class="report-tab-btn" data-reptab="fabricacion" onclick="switchReportTab('fabricacion')">🏭 Fabricación</button>
+        <button class="report-tab-btn" data-reptab="documentacion" onclick="switchReportTab('documentacion')">📄 Documentación</button>
+        <button class="report-tab-btn" data-reptab="presupuesto" onclick="switchReportTab('presupuesto')">📋 Presupuesto</button>
+      </div>
+
+      <div class="report-subview active" id="repsub-general">
+
+      <!-- FILTROS DE REPORTE -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Desde</label>
+          <input type="date" id="rep-desde" onchange="renderReports()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Hasta</label>
+          <input type="date" id="rep-hasta" onchange="renderReports()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+        </div>
+      </div>
+      <div style="margin-bottom:14px">
+        <select id="rep-tipo" onchange="renderReports()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          <option value="todos">Todos los tipos</option>
+          <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+          <option value="Comerciales">Comerciales</option>
+          <option value="Muebles de Cocina">Muebles de Cocina</option>
+          <option value="Muebles Especiales">Muebles Especiales</option>
+          <option value="Edificios">Edificios</option>
+        </select>
+      </div>
+      <div style="margin-bottom:14px">
+        <select id="rep-fab" onchange="renderReports()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          <option value="todos">Toda la fabricación</option>
+          <option value="RCDF">RCDF</option>
+          <option value="LUIS">LUIS</option>
+          <option value="MyD">MyD</option>
+          <option value="ANEXO">ANEXO</option>
+          <option value="PABLO">PABLO</option>
+          <option value="">Sin asignar</option>
+        </select>
+      </div>
+      <div style="margin-bottom:14px">
+        <select id="rep-materiales" onchange="renderReports()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          <option value="todos">Materiales — todos</option>
+          <option value="si">Materiales comprados ✓</option>
+          <option value="no">Materiales pendientes ✗</option>
+        </select>
+      </div>
+
+      <!-- KPIs PRINCIPALES -->
+      <div class="section-title">Resumen ejecutivo</div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-lbl">Total proyectos</div><div class="kpi-val" id="kpi-total">—</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">En fabricación</div><div class="kpi-val" id="kpi-fab" style="color:#B45309">—</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Prod. promedio</div><div class="kpi-val" id="kpi-prod" style="color:var(--prod)">—</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Cobro promedio</div><div class="kpi-val" id="kpi-cobro" style="color:var(--cobro)">—</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Monto total</div><div class="kpi-val" id="kpi-monto" style="font-size:15px">—</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Con entrega vencida</div><div class="kpi-val" id="kpi-vencidos" style="color:#C0392B">—</div></div>
+      </div>
+
+      <!-- POR ETAPA -->
+      <div class="section-title">Por etapa</div>
+      <div class="detail-section" style="padding:10px 14px">
+        <div id="rep-etapas"></div>
+      </div>
+
+      <!-- POR TIPO -->
+      <div class="section-title">Por tipo de proyecto</div>
+      <div class="detail-section" style="padding:10px 14px">
+        <div id="rep-tipos"></div>
+      </div>
+
+      <!-- FABRICACION ASIGNADA -->
+      <div class="section-title">Fabricación asignada</div>
+      <div class="detail-section" style="padding:10px 14px">
+        <div id="rep-fabAsignada"></div>
+      </div>
+
+      <!-- MATERIALES -->
+      <div class="section-title">Materiales</div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-lbl">Comprados ✓</div><div class="kpi-val" id="kpi-mat-si" style="color:var(--prod)">—</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Pendientes ✗</div><div class="kpi-val" id="kpi-mat-no" style="color:#C0392B">—</div></div>
+      </div>
+
+      <!-- ENTREGAS PROXIMAS -->
+      <div class="section-title">Entregas próximas (30 días)</div>
+      <div id="rep-entregas"></div>
+
+      <!-- EXPORTAR -->
+      <div style="margin-top:16px;margin-bottom:8px">
+        <button class="btn-primary" onclick="exportarExcel()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px">
+          <i class="ti ti-file-spreadsheet" style="font-size:18px"></i> Exportar Excel con filtros aplicados
+        </button>
+      </div>
+
+      <!-- LISTA POR PROYECTO -->
+      <div class="section-title">Detalle por proyecto</div>
+      <div id="report-table"></div>
+
+      </div><!-- /repsub-general -->
+
+      <!-- ============ FINANCIERO ============ -->
+      <div class="report-subview" id="repsub-financiero">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Desde</label>
+            <input type="date" id="fin-desde" onchange="renderReporteFinanciero()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Hasta</label>
+            <input type="date" id="fin-hasta" onchange="renderReporteFinanciero()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <select id="fin-tipo" onchange="renderReporteFinanciero()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+            <option value="todos">Todos los tipos</option>
+            <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+            <option value="Comerciales">Comerciales</option>
+            <option value="Muebles de Cocina">Muebles de Cocina</option>
+            <option value="Muebles Especiales">Muebles Especiales</option>
+            <option value="Edificios">Edificios</option>
+          </select>
+        </div>
+
+        <div class="section-title">Resumen financiero</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">Monto total (c/IVA)</div><div class="kpi-val" id="fin-monto" style="font-size:15px">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Pagado</div><div class="kpi-val" id="fin-pagado" style="font-size:15px;color:var(--prod)">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">A cobrar</div><div class="kpi-val" id="fin-a-cobrar" style="font-size:15px;color:var(--cobro)">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Prod. promedio</div><div class="kpi-val" id="fin-prod" style="color:var(--prod)">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Fact. promedio</div><div class="kpi-val" id="fin-fact" style="color:var(--fact)">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Cobro promedio</div><div class="kpi-val" id="fin-cobro" style="color:var(--cobro)">—</div></div>
+        </div>
+
+        <div class="section-title">Monto por etapa</div>
+        <div class="detail-section" style="padding:10px 14px">
+          <div id="fin-etapas"></div>
+        </div>
+
+        <div style="margin-top:16px;margin-bottom:8px">
+          <button class="btn-primary" onclick="exportarExcel()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px">
+            <i class="ti ti-file-spreadsheet" style="font-size:18px"></i> Exportar Excel
+          </button>
+        </div>
+
+        <div class="section-title">Detalle por proyecto</div>
+        <div id="fin-table"></div>
+      </div>
+
+      <!-- ============ FABRICACIÓN ============ -->
+      <div class="report-subview" id="repsub-fabricacion">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Desde</label>
+            <input type="date" id="fab-desde" onchange="renderReporteFabricacion()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Hasta</label>
+            <input type="date" id="fab-hasta" onchange="renderReporteFabricacion()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <select id="fab-tipo" onchange="renderReporteFabricacion()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+            <option value="todos">Todos los tipos</option>
+            <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+            <option value="Comerciales">Comerciales</option>
+            <option value="Muebles de Cocina">Muebles de Cocina</option>
+            <option value="Muebles Especiales">Muebles Especiales</option>
+            <option value="Edificios">Edificios</option>
+          </select>
+        </div>
+
+        <div class="section-title">Resumen de fabricación</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">En fabricación</div><div class="kpi-val" id="fab-en-fab" style="color:#B45309">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Fabricados</div><div class="kpi-val" id="fab-fabricados" style="color:var(--prod)">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Materiales ✓</div><div class="kpi-val" id="fab-mat-si" style="color:var(--prod)">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Materiales ✗</div><div class="kpi-val" id="fab-mat-no" style="color:#C0392B">—</div></div>
+        </div>
+
+        <div class="section-title">Fabricación asignada</div>
+        <div class="detail-section" style="padding:10px 14px">
+          <div id="fab-asignada"></div>
+        </div>
+
+        <div class="section-title">Detalle por proyecto</div>
+        <div id="fab-table"></div>
+      </div>
+
+      <!-- ============ DOCUMENTACIÓN ============ -->
+      <div class="report-subview" id="repsub-documentacion">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Desde</label>
+            <input type="date" id="doc-desde" onchange="renderReporteDocumentacion()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Hasta</label>
+            <input type="date" id="doc-hasta" onchange="renderReporteDocumentacion()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <select id="doc-tipo" onchange="renderReporteDocumentacion()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+            <option value="todos">Todos los tipos</option>
+            <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+            <option value="Comerciales">Comerciales</option>
+            <option value="Muebles de Cocina">Muebles de Cocina</option>
+            <option value="Muebles Especiales">Muebles Especiales</option>
+            <option value="Edificios">Edificios</option>
+          </select>
+        </div>
+
+        <div class="section-title">Resumen de documentación</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">En documentación</div><div class="kpi-val" id="doc-en-doc" style="color:#C2410C">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Documentados</div><div class="kpi-val" id="doc-documentados" style="color:var(--prod)">—</div></div>
+        </div>
+
+        <div class="section-title">Detalle por proyecto</div>
+        <div id="doc-table"></div>
+      </div>
+
+      <!-- ============ PRESUPUESTO ============ -->
+      <div class="report-subview" id="repsub-presupuesto">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Desde</label>
+            <input type="date" id="pres-desde" onchange="renderReportePresupuesto()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Hasta</label>
+            <input type="date" id="pres-hasta" onchange="renderReportePresupuesto()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <select id="pres-tipo" onchange="renderReportePresupuesto()" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+            <option value="todos">Todos los tipos</option>
+            <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+            <option value="Comerciales">Comerciales</option>
+            <option value="Muebles de Cocina">Muebles de Cocina</option>
+            <option value="Muebles Especiales">Muebles Especiales</option>
+            <option value="Edificios">Edificios</option>
+          </select>
+        </div>
+
+        <div class="section-title">Resumen de presupuesto</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">En presupuesto</div><div class="kpi-val" id="pres-en-pres" style="color:#4338CA">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Enviados</div><div class="kpi-val" id="pres-enviados" style="color:#1D4ED8">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">OK</div><div class="kpi-val" id="pres-ok" style="color:#166534">—</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Monto total</div><div class="kpi-val" id="pres-monto" style="font-size:15px">—</div></div>
+        </div>
+
+        <div class="section-title">Detalle por proyecto</div>
+        <div id="pres-table"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')"><i class="ti ti-layout-list"></i>Proyectos</button>
+    <button class="nav-btn" id="nav-pendientes" onclick="switchTab('pendientes')"><i class="ti ti-bell"></i>Pendientes<span id="badge-pendientes" style="display:none;background:#DC2626;color:#fff;border-radius:10px;font-size:10px;padding:1px 5px;margin-left:3px"></span></button>
+    <button class="nav-btn" id="nav-reportes" onclick="switchTab('reportes')"><i class="ti ti-chart-bar"></i>Reportes</button>
+    <button class="nav-btn" onclick="openModal()"><i class="ti ti-circle-plus"></i>Nuevo</button>
+  </nav>
+</div>
+
+<!-- MODAL NUEVO PROYECTO -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Nuevo proyecto</div>
+    <div class="form-group">
+      <label class="form-label">Nombre del proyecto *</label>
+      <input class="form-input" id="f-nombre" placeholder="Ej: Dormitorio Suite — Familia López">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cliente *</label>
+      <input class="form-input" id="f-cliente" placeholder="Nombre del cliente">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Monto total ($)</label>
+      <input class="form-input" id="f-monto" type="number" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fecha de entrega programada</label>
+      <input class="form-input" id="f-entrega" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo de proyecto</label>
+      <select class="form-input" id="f-tipo">
+        <option value="">Sin especificar</option>
+        <option value="Estaciones de Servicio">Estaciones de Servicio</option>
+        <option value="Comerciales">Comerciales</option>
+        <option value="Muebles de Cocina">Muebles de Cocina</option>
+        <option value="Muebles Especiales">Muebles Especiales</option>
+        <option value="Edificios">Edificios</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Vendedor</label>
+      <select class="form-input" id="f-vendedor">
+        <option value="">Sin asignar</option>
+        <option value="ERNESTO">ERNESTO</option>
+        <option value="JAVIER">JAVIER</option>
+        <option value="LOCAL">LOCAL</option>
+        <option value="DANI">DANI</option>
+        <option value="AYELEN">AYELEN</option>
+        <option value="CANDRIA">CANDRIA</option>
+        <option value="NATI">NATI</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Etapa inicial</label>
+      <select class="form-input" id="f-estado">
+        <option value="presupuesto">En presupuesto</option>
+        <option value="presup_enviado">Presupuesto enviado</option>
+        <option value="presup_ok">Presupuesto OK</option>
+        <option value="documentacion">En documentación</option>
+        <option value="documentado">Documentado</option>
+        <option value="fabricacion">En fabricación</option>
+        <option value="fabricado">Fabricado</option>
+        <option value="inst_prog">Instalación programada</option>
+        <option value="inst_obs">Instalación finalizada con observaciones</option>
+        <option value="inst_ok">Instalación finalizada sin observaciones</option>
+        <option value="finalizado">Finalizado</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:2" onclick="saveProject()">Guardar proyecto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INSTALACIÓN PROGRAMADA -->
+<div class="modal-overlay" id="modal-inst-prog" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="max-height:90vh;overflow-y:auto">
+    <div class="modal-title" style="color:#0F766E">📅 Instalación programada</div>
+    <div class="form-group">
+      <label class="form-label">Fecha de instalación *</label>
+      <input type="date" class="form-input" id="inst-fecha">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Horario</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Desde</label>
+          <input type="time" class="form-input" id="inst-hora-desde">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Hasta</label>
+          <input type="time" class="form-input" id="inst-hora-hasta">
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Instaladores *</label>
+      <div id="inst-instaladores-lista" style="display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="inst-nuevo-instalador" placeholder="Agregar instalador nuevo..." class="form-input" style="flex:1">
+        <button onclick="agregarInstalador()" style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:8px 12px;font-size:13px;cursor:pointer;font-family:var(--font);white-space:nowrap">+ Agregar</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" style="flex:1" onclick="document.getElementById('modal-inst-prog').classList.remove('open')">Cancelar</button>
+      <button class="btn-primary" style="flex:2" onclick="confirmarInstProg()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CANCELACIÓN -->
+<div class="modal-overlay" id="modal-cancelacion" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title" style="color:#DC2626">⚠️ Cancelar proyecto</div>
+    <div class="form-group">
+      <label class="form-label">Motivo de cancelación *</label>
+      <select class="form-input" id="cancel-motivo">
+        <option value="">Seleccioná un motivo...</option>
+        <option value="Presupuesto rechazado">Presupuesto rechazado</option>
+        <option value="Desistimiento cliente">Desistimiento cliente</option>
+        <option value="Desistido RACADAFE">Desistido RACADAFE</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Detalle del motivo *</label>
+      <textarea class="form-input" id="cancel-detalle" placeholder="Explicá brevemente el motivo..." style="height:80px;resize:none"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" style="flex:1" onclick="document.getElementById('modal-cancelacion').classList.remove('open')">Cancelar</button>
+      <button style="flex:2;background:#DC2626;color:#fff;border:none;border-radius:var(--radius);padding:7px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)" onclick="confirmarCancelacion()">Confirmar cancelación</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VISOR DE FOTOS -->
+<div id="modal-foto" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:400;align-items:center;justify-content:center;cursor:zoom-out;flex-direction:column;gap:12px">
+  <img id="foto-grande" style="max-width:95vw;max-height:90vh;border-radius:var(--radius);object-fit:contain">
+  <span style="color:#fff;font-size:13px;opacity:.7">Tocá para cerrar</span>
+</div>
+
+<div class="toast" id="toast" style="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1A1917;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:300;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, orderBy, query, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDl6S2YVZi7gQS-GZkOEXEIcDU0LBEE1fE",
+  authDomain: "racadafe.firebaseapp.com",
+  projectId: "racadafe",
+  storageBucket: "racadafe.appspot.com",
+  messagingSenderId: "571647232994",
+  appId: "1:571647232994:web:ae491b6f6d8f4cf20687bb"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const storage = getStorage(app);
+
+// Mapa de email → perfil
+const PERFILES = {
+  'itanirac@gmail.com':          { nombre: 'CARLOS',   rol: 'Socio',         cls: 'av-socio' },
+  'dhperezarq@gmail.com':        { nombre: 'DANIEL',   rol: 'Socio',         cls: 'av-socio' },
+  'ferperez2312@gmail.com':      { nombre: 'FERNANDO', rol: 'Administrador', cls: 'av-admin' },
+  'eacroglaino@racadafe.com.ar': { nombre: 'ERNESTO',  rol: 'Ventas',        cls: 'av-ventas' },
+  'lalvarez@racadafe.com.ar':    { nombre: 'LEO',      rol: 'Controller',    cls: 'av-ctrl' },
+  'admin@racadafe.com.ar':       { nombre: 'FLOR',     rol: 'Controller',    cls: 'av-ctrl' },
+  'alex150784@gmail.com':        { nombre: 'ALEX',     rol: 'Controller',    cls: 'av-ctrl' },
+};
+
+const ETAPAS = [
+  { id: 'presupuesto',    label: 'En presupuesto',                           badge: 'badge-presupuesto' },
+  { id: 'presup_enviado', label: 'Presupuesto enviado',                      badge: 'badge-presup-enviado' },
+  { id: 'presup_ok',      label: 'Presupuesto OK',                           badge: 'badge-presup-ok' },
+  { id: 'documentacion',  label: 'En documentación',                         badge: 'badge-documentacion' },
+  { id: 'documentado',    label: 'Documentado',                               badge: 'badge-a-documentar' },
+  { id: 'fabricacion',    label: 'En fabricación',                            badge: 'badge-fabricacion' },
+  { id: 'fabricado',      label: 'Fabricado',                                badge: 'badge-fabricado' },
+  { id: 'inst_prog',      label: 'Instalación programada',                   badge: 'badge-inst-prog' },
+  { id: 'inst_obs',       label: 'Instalación finalizada con observaciones', badge: 'badge-inst-obs' },
+  { id: 'inst_ok',        label: 'Instalación finalizada sin observaciones', badge: 'badge-inst-ok' },
+  { id: 'finalizado',     label: 'Finalizado',                               badge: 'badge-finalizado' },
+  { id: 'cancelado',      label: 'Cancelado',                                badge: 'badge-cancelado' },
+];
+const ETAPA_MAP = {};
+ETAPAS.forEach((e, i) => ETAPA_MAP[e.id] = { ...e, index: i });
+
+let currentUser = null;
+let allProjects = [];
+let currentFilter = 'todos';
+let currentTipo = 'todos';
+let currentBusqueda = '';
+let currentDesde = '';
+let currentHasta = '';
+let currentEstudio = 'todos';
+let currentFabFiltro = 'todos';
+let currentMes = 'todos';
+let filtroPendientes = false;
+
+window.filterMesSelect = function(el) {
+  currentMes = el.value;
+  renderList();
+};
+
+const MESES_NOMBRES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function actualizarSelectMeses() {
+  const sel = document.getElementById('filtro-mes');
+  if (!sel) return;
+  const val = sel.value;
+  const yyyymms = [...new Set(allProjects.map(p => (p.numero||'').split('-')[0]).filter(v => /^\d{6}$/.test(v)))].sort().reverse();
+  sel.innerHTML = '<option value="todos">Todos</option>' +
+    yyyymms.map(ym => {
+      const anio = ym.slice(0,4);
+      const mes = parseInt(ym.slice(4,6),10) - 1;
+      const label = `${MESES_NOMBRES[mes]||ym} ${anio}`;
+      return `<option value="${ym}">${label}</option>`;
+    }).join('');
+  sel.value = yyyymms.includes(val) ? val : 'todos';
+}
+
+window.toggleFiltroPendientes = function() {
+  filtroPendientes = !filtroPendientes;
+  const btn = document.getElementById('btn-pendientes-filtro');
+  btn.classList.toggle('active', filtroPendientes);
+  renderList();
+};
+let currentProj = null;
+let unsubscribe = null;
+
+// Generar número de proyecto: YYYYMM-NNN
+async function generarNumero() {
+  const now = new Date();
+  const prefix = String(now.getFullYear()) + String(now.getMonth()+1).padStart(2,'0');
+  const snap = await getDocs(collection(db,'proyectos'));
+  const nums = snap.docs
+    .map(d => d.data().numero || '')
+    .filter(n => n.startsWith(prefix))
+    .map(n => parseInt(n.split('-')[1]||'0'))
+    .filter(n => !isNaN(n));
+  const next = nums.length ? Math.max(...nums)+1 : 1;
+  return `${prefix}-${String(next).padStart(3,'0')}`;
+}
+
+// Fecha entrega display
+function fechaEntregaHTML(fechaStr) {
+  if (!fechaStr) return '';
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const entrega = new Date(fechaStr + 'T00:00:00');
+  const diff = Math.ceil((entrega - hoy) / (1000*60*60*24));
+  let cls = 'proj-entrega';
+  let icono = 'ti-calendar';
+  let txt = entrega.toLocaleDateString('es-AR');
+  if (diff < 0) { cls += ' vencido'; icono = 'ti-calendar-x'; txt += ' (vencida)'; }
+  else if (diff <= 7) { cls += ' vence-pronto'; icono = 'ti-calendar-exclamation'; txt += ` (${diff}d)`; }
+  return `<div class="${cls}"><i class="ti ${icono}" style="font-size:12px"></i>${txt}</div>`;
+}
+
+const FAB_COLORS = {
+  'RCDF':  { bg: 'rgba(0,158,115,0.07)',  border: 'rgba(0,158,115,0.25)',  dot: '#009E73' },
+  'LUIS':  { bg: 'rgba(0,114,178,0.07)',  border: 'rgba(0,114,178,0.25)',  dot: '#0072B2' },
+  'MyD':   { bg: 'rgba(213,94,0,0.07)',   border: 'rgba(213,94,0,0.25)',   dot: '#D55E00' },
+  'ANEXO': { bg: 'rgba(204,121,167,0.07)',border: 'rgba(204,121,167,0.25)',dot: '#CC79A7' },
+  'PABLO': { bg: 'rgba(230,184,0,0.07)',  border: 'rgba(230,184,0,0.25)',  dot: '#E6B800' },
+};
+
+function getFabStyle(fabAsignada) {
+  const fabs = Array.isArray(fabAsignada) ? fabAsignada : (fabAsignada ? [fabAsignada] : []);
+  if (!fabs.length) return { bg: 'var(--surface)', border: 'var(--border)', dots: '' };
+  // Primer fabricante define el color del fondo
+  const first = FAB_COLORS[fabs[0]];
+  const bg = first ? first.bg : 'var(--surface)';
+  const border = first ? first.border : 'var(--border)';
+  const dots = fabs.map(f => FAB_COLORS[f] ? `<span style="display:inline-flex;align-items:center;gap:2px;margin-right:5px" title="${f}"><span style="width:9px;height:9px;border-radius:50%;background:${FAB_COLORS[f].dot};display:inline-block;flex-shrink:0"></span><span style="font-size:9px;font-weight:700;color:${FAB_COLORS[f].dot};line-height:1">${f.charAt(0)}</span></span>` : '').join('');
+  return { bg, border, dots };
+}
+
+function estadoBadge(estado) {
+  const e = ETAPA_MAP[estado];
+  if (!e) return `<span class="badge badge-presupuesto">${estado||'—'}</span>`;
+  return `<span class="badge ${e.badge}">${e.label}</span>`;
+}
+
+function pipelineHTML(estado) {
+  const idx = ETAPA_MAP[estado]?.index ?? -1;
+  const esCancelado = estado === 'cancelado';
+  return `<div class="etapa-pipeline">${ETAPAS.filter(e=>e.id!=='cancelado'&&e.id!=='finalizado').map((e,i)=>`<div class="etapa-step ${esCancelado?'cancelado':i<idx?'done':i===idx?'current':''}" title="${e.label}"></div>`).join('')}</div>`;
+}
+
+function progBar(pct, cls) {
+  return `<div class="prog-track"><div class="prog-fill ${cls}" style="width:${Math.min(pct||0,100)}%"></div></div>`;
+}
+
+function updateStats(projects) {
+  const total = projects.length;
+  const fab = projects.filter(p=>p.estado==='fabricacion').length;
+  const avgProd = total ? Math.round(projects.reduce((a,p)=>a+(p.prod||0),0)/total) : 0;
+  const avgCobro = total ? Math.round(projects.reduce((a,p)=>a+(p.cobro||0),0)/total) : 0;
+  const sumMonto = list => list.reduce((a,p)=>a+Number(p.monto||0)+(p.adicionales||[]).reduce((b,x)=>b+Number(x.monto||0),0),0);
+
+  const gPresupuesto = projects.filter(p=>['presupuesto','presup_enviado','presup_ok'].includes(p.estado));
+  const gDoc = projects.filter(p=>['documentacion','documentado'].includes(p.estado));
+  const gInstalacion = projects.filter(p=>['inst_prog','inst_obs','inst_ok'].includes(p.estado));
+  const gFab = projects.filter(p=>['fabricacion','fabricado'].includes(p.estado));
+  const gFinalizados = projects.filter(p=>p.estado==='finalizado');
+  const cancelados = projects.filter(p=>p.estado==='cancelado').length;
+
+  const montoTotalTodos = sumMonto(projects);
+  const montoPresupuesto = sumMonto(gPresupuesto);
+  const montoDoc = sumMonto(gDoc);
+  const montoInstalacion = sumMonto(gInstalacion);
+  const montoFab = sumMonto(gFab);
+  const montoFinalizados = sumMonto(gFinalizados);
+
+  document.getElementById('st-activos').textContent = total;
+  document.getElementById('st-fab').textContent = gFab.length;
+  document.getElementById('st-prod').textContent = gPresupuesto.length;
+  document.getElementById('st-cobro').textContent = gInstalacion.length;
+  document.getElementById('st-doc').textContent = gDoc.length;
+  document.getElementById('st-final').textContent = gFinalizados.length;
+  document.getElementById('st-cancel').textContent = cancelados;
+  document.getElementById('st-activos-monto').textContent = '$'+montoTotalTodos.toLocaleString('es-AR');
+  document.getElementById('st-prod-monto').textContent = '$'+montoPresupuesto.toLocaleString('es-AR');
+  document.getElementById('st-doc-monto').textContent = '$'+montoDoc.toLocaleString('es-AR');
+  document.getElementById('st-fab-monto').textContent = '$'+montoFab.toLocaleString('es-AR');
+  document.getElementById('st-cobro-monto').textContent = '$'+montoInstalacion.toLocaleString('es-AR');
+  document.getElementById('st-final-monto').textContent = '$'+montoFinalizados.toLocaleString('es-AR');
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-fab').textContent = fab;
+  document.getElementById('kpi-prod').textContent = avgProd+'%';
+  document.getElementById('kpi-cobro').textContent = avgCobro+'%';
+}
+
+function renderList() {
+  let list = currentFilter==='todos' ? allProjects : allProjects.filter(p=>p.estado===currentFilter);
+  if (currentTipo !== 'todos') list = list.filter(p=>p.tipo===currentTipo);
+  if (currentEstudio !== 'todos') list = list.filter(p=>(p.estudio||'')===currentEstudio);
+  if (currentFabFiltro !== 'todos') list = list.filter(p => {
+    const fab = Array.isArray(p.fabAsignada) ? p.fabAsignada : (p.fabAsignada ? [p.fabAsignada] : []);
+    return currentFabFiltro === '' ? fab.length === 0 : fab.includes(currentFabFiltro);
+  });
+  if (filtroPendientes) list = list.filter(p => (p.obs||[]).some(o => o.estado !== 'resuelta' && o.responsable && (Array.isArray(o.responsable)?o.responsable.length:o.responsable)));
+  if (currentMes !== 'todos') list = list.filter(p => (p.numero||'').startsWith(currentMes));
+  if (currentBusqueda) {
+    const q = currentBusqueda.toLowerCase();
+    list = list.filter(p=>
+      (p.nombre||'').toLowerCase().includes(q) ||
+      (p.numero||'').toLowerCase().includes(q) ||
+      (p.cliente||'').toLowerCase().includes(q) ||
+      (p.vendedor||'').toLowerCase().includes(q)
+    );
+  }
+  if (currentDesde) list = list.filter(p => {
+    if (!p.createdAt) return true;
+    const fecha = p.createdAt.toDate ? p.createdAt.toDate().toISOString().slice(0,10) : '';
+    return fecha >= currentDesde;
+  });
+  if (currentHasta) list = list.filter(p => {
+    if (!p.createdAt) return true;
+    const fecha = p.createdAt.toDate ? p.createdAt.toDate().toISOString().slice(0,10) : '';
+    return fecha <= currentHasta;
+  });
+  updateStats(list);
+  const el = document.getElementById('proj-list');
+  if (!list.length) {
+    el.innerHTML=`<div class="empty"><i class="ti ti-file-off" style="font-size:32px;display:block;margin-bottom:8px"></i>No hay proyectos en esta etapa.<br>Tocá <strong>+ Nuevo</strong> para agregar uno.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => {
+    const fabStyle = getFabStyle(p.fabAsignada);
+    const obsPendientes = (p.obs||[]).filter(o=>o.estado!=='resuelta' && o.responsable && (Array.isArray(o.responsable)?o.responsable.length:o.responsable)).length;
+    const obsVencidas = (p.obs||[]).filter(o=>{
+      if (o.estado==='resuelta'||!o.vencimiento) return false;
+      return new Date(o.vencimiento+'T00:00:00') < new Date();
+    }).length;
+    const instSinDatos = p.estado === 'inst_prog' && !p.instalacion?.fecha;
+    return `
+    <div class="project-card" onclick="openProject('${p.id}')" style="background:${instSinDatos?'#FFF7ED':fabStyle.bg};border-color:${instSinDatos?'#FED7AA':fabStyle.border}">
+      <div class="proj-header">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap">
+            ${p.numero?`<span class="proj-num" style="margin:0"># ${p.numero}</span>`:''}
+            ${fabStyle.dots?`<span style="display:flex;align-items:center">${fabStyle.dots}</span>`:''}
+            ${instSinDatos?`<span style="background:#EA580C;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">📅 SIN DATOS INST.</span>`:''}
+            ${obsVencidas>0?`<span style="background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">⚠️ ${obsVencidas} VENCIDA${obsVencidas>1?'S':''}</span>`:''}
+            ${obsPendientes>0&&!obsVencidas?`<span style="background:#F59E0B;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">● ${obsPendientes} pend.</span>`:''}
+          </div>
+          <div class="proj-name">${p.nombre}</div>
+          <div class="proj-client">${p.cliente}</div>
+          ${fechaEntregaHTML(p.entrega)}
+        </div>
+        ${estadoBadge(p.estado)}
+      </div>
+      ${pipelineHTML(p.estado)}
+      <div class="prog-row">
+        <div class="prog-label"><span><i class="ti ti-tool" style="font-size:12px;margin-right:3px"></i>Producción</span><span>${p.prod||0}%</span></div>
+        ${progBar(p.prod,'fill-prod')}
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span><i class="ti ti-receipt" style="font-size:12px;margin-right:3px"></i>Facturación</span><span>${p.fact||0}%</span></div>
+        ${progBar(p.fact,'fill-fact')}
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span><i class="ti ti-cash" style="font-size:12px;margin-right:3px"></i>Cobro</span><span>${p.cobro||0}%</span></div>
+        ${progBar(p.cobro,'fill-cobro')}
+      </div>
+      <div class="proj-footer">
+        <span style="font-size:12px;color:var(--text-muted)">${p.creadoPor||''}</span>
+        <span class="obs-count"><i class="ti ti-message"></i>${(p.obs||[]).length} obs.</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.renderReports = function renderReports() {
+  // Filtros
+  const desde = document.getElementById('rep-desde')?.value;
+  const hasta = document.getElementById('rep-hasta')?.value;
+  const tipo = document.getElementById('rep-tipo')?.value || 'todos';
+  const fabFiltro = document.getElementById('rep-fab')?.value ?? 'todos';
+  const materialesFiltro = document.getElementById('rep-materiales')?.value || 'todos';
+
+  let list = [...allProjects];
+  if (tipo !== 'todos') list = list.filter(p => p.tipo === tipo);
+  if (fabFiltro !== 'todos') list = list.filter(p => { const fab = Array.isArray(p.fabAsignada) ? p.fabAsignada : (p.fabAsignada ? [p.fabAsignada] : []); return fabFiltro === '' ? fab.length === 0 : fab.includes(fabFiltro); });
+  if (materialesFiltro === 'si') list = list.filter(p => p.materiales === true);
+  if (materialesFiltro === 'no') list = list.filter(p => !p.materiales);
+  if (desde) list = list.filter(p => !p.entrega || p.entrega >= desde);
+  if (hasta) list = list.filter(p => !p.entrega || p.entrega <= hasta);
+
+  const total = list.length;
+  const fab = list.filter(p => p.estado === 'fabricacion').length;
+  const avgProd = total ? Math.round(list.reduce((a,p)=>a+(p.prod||0),0)/total) : 0;
+  const avgCobro = total ? Math.round(list.reduce((a,p)=>a+(p.cobro||0),0)/total) : 0;
+  const montoTotal = list.reduce((a,p)=>a+Number(p.monto||0),0);
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const vencidos = list.filter(p => p.entrega && new Date(p.entrega+'T00:00:00') < hoy && p.estado !== 'inst_ok' && p.estado !== 'cancelado').length;
+  const matSi = list.filter(p => p.materiales).length;
+  const matNo = list.length - matSi;
+
+  // KPIs
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-fab').textContent = fab;
+  document.getElementById('kpi-prod').textContent = avgProd + '%';
+  document.getElementById('kpi-cobro').textContent = avgCobro + '%';
+  document.getElementById('kpi-monto').textContent = '$' + montoTotal.toLocaleString('es-AR');
+  document.getElementById('kpi-vencidos').textContent = vencidos;
+  document.getElementById('kpi-mat-si').textContent = matSi;
+  document.getElementById('kpi-mat-no').textContent = matNo;
+
+  // POR ETAPA
+  const etapaCount = {};
+  ETAPAS.forEach(e => etapaCount[e.id] = 0);
+  list.forEach(p => { if (etapaCount[p.estado] !== undefined) etapaCount[p.estado]++; });
+  document.getElementById('rep-etapas').innerHTML = ETAPAS.map(e => {
+    const cnt = etapaCount[e.id] || 0;
+    if (!cnt) return '';
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${e.label}</span>
+        <span style="font-weight:600">${cnt} <span style="color:var(--text-muted);font-weight:400">(${pct}%)</span></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill fill-prod" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // POR TIPO
+  const tipos = ['Estaciones de Servicio','Comerciales','Muebles de Cocina','Muebles Especiales','Edificios','Sin tipo'];
+  const tipoCount = {};
+  tipos.forEach(t => tipoCount[t] = 0);
+  list.forEach(p => {
+    const t = p.tipo || 'Sin tipo';
+    tipoCount[t] = (tipoCount[t] || 0) + 1;
+  });
+  document.getElementById('rep-tipos').innerHTML = tipos.map(t => {
+    const cnt = tipoCount[t] || 0;
+    if (!cnt) return '';
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${t}</span>
+        <span style="font-weight:600">${cnt} <span style="color:var(--text-muted);font-weight:400">(${pct}%)</span></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill fill-fact" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // FAB ASIGNADA
+  const fabOps = ['RCDF','LUIS','MyD','ANEXO','PABLO','Sin asignar'];
+  const fabCount = {};
+  fabOps.forEach(f => fabCount[f] = 0);
+  list.forEach(p => {
+    const fabs = Array.isArray(p.fabAsignada) ? p.fabAsignada : (p.fabAsignada ? [p.fabAsignada] : []);
+    if (!fabs.length) { fabCount['Sin asignar']++; }
+    else { fabs.forEach(f => { fabCount[f] = (fabCount[f]||0) + 1; }); }
+  });
+  document.getElementById('rep-fabAsignada').innerHTML = fabOps.map(f => {
+    const cnt = fabCount[f] || 0;
+    if (!cnt) return '';
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${f}</span>
+        <span style="font-weight:600">${cnt} <span style="color:var(--text-muted);font-weight:400">(${pct}%)</span></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill fill-cobro" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // ENTREGAS PRÓXIMAS 30 días
+  const en30 = new Date(); en30.setDate(en30.getDate()+30);
+  const proximas = list.filter(p => {
+    if (!p.entrega) return false;
+    const fe = new Date(p.entrega+'T00:00:00');
+    return fe >= hoy && fe <= en30 && p.estado !== 'inst_ok' && p.estado !== 'cancelado';
+  }).sort((a,b) => a.entrega.localeCompare(b.entrega));
+
+  const repEnt = document.getElementById('rep-entregas');
+  if (!proximas.length) {
+    repEnt.innerHTML = '<div class="empty" style="padding:12px 0;font-size:13px">No hay entregas en los próximos 30 días.</div>';
+  } else {
+    repEnt.innerHTML = proximas.map(p => {
+      const fe = new Date(p.entrega+'T00:00:00');
+      const diff = Math.ceil((fe-hoy)/(1000*60*60*24));
+      const color = diff <= 7 ? '#C0392B' : '#B45309';
+      return `<div class="project-card" style="cursor:default;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            ${p.numero?`<div class="proj-num"># ${p.numero}</div>`:''}
+            <div class="proj-name" style="font-size:13px">${p.nombre}</div>
+            <div class="proj-client">${p.cliente}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-size:12px;font-weight:600;color:${color}">${diff === 0 ? '¡Hoy!' : `${diff}d`}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${fe.toLocaleDateString('es-AR')}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // DETALLE POR PROYECTO
+  renderReportTable('general', 'report-table', GENERAL_COLS, list);
+}
+
+window.switchReportTab = function(tab) {
+  document.querySelectorAll('.report-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.report-tab-btn[data-reptab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.report-subview').forEach(v=>v.classList.remove('active'));
+  document.getElementById('repsub-'+tab).classList.add('active');
+  if (tab==='general') renderReports();
+  if (tab==='financiero') renderReporteFinanciero();
+  if (tab==='fabricacion') renderReporteFabricacion();
+  if (tab==='documentacion') renderReporteDocumentacion();
+  if (tab==='presupuesto') renderReportePresupuesto();
+};
+
+// ===== MOTOR GENÉRICO DE TABLA: orden + filtro por columna =====
+const tableState = {
+  general: { sort: { key: null, dir: 1 }, filters: {} },
+  financiero: { sort: { key: null, dir: 1 }, filters: {} },
+  fabricacion: { sort: { key: null, dir: 1 }, filters: {} },
+  documentacion: { sort: { key: null, dir: 1 }, filters: {} },
+  presupuesto: { sort: { key: null, dir: 1 }, filters: {} },
+};
+
+function rerenderReportTab(tabKey) {
+  if (tabKey==='general') renderReports();
+  if (tabKey==='financiero') renderReporteFinanciero();
+  if (tabKey==='fabricacion') renderReporteFabricacion();
+  if (tabKey==='documentacion') renderReporteDocumentacion();
+  if (tabKey==='presupuesto') renderReportePresupuesto();
+}
+window.setTableFilter = function(tabKey, colKey, value) {
+  tableState[tabKey].filters[colKey] = value;
+  rerenderReportTab(tabKey);
+};
+window.setTableSort = function(tabKey, colKey) {
+  const s = tableState[tabKey].sort;
+  if (s.key === colKey) s.dir *= -1; else { s.key = colKey; s.dir = 1; }
+  rerenderReportTab(tabKey);
+};
+
+function fmtMonto(p){ return '$' + Number(p.monto||0).toLocaleString('es-AR'); }
+function fmtEntrega(p){ if(!p.entrega) return '—'; return new Date(p.entrega+'T00:00:00').toLocaleDateString('es-AR'); }
+function fmtFabTexto(p){ const f = Array.isArray(p.fabAsignada) ? p.fabAsignada : (p.fabAsignada ? [p.fabAsignada] : []); return f.length ? f.join(', ') : 'Sin asignar'; }
+function fmtFabCelda(p){ const {dots} = getFabStyle(p.fabAsignada); return dots || '<span style="color:var(--text-muted)">—</span>'; }
+function fmtMaterialesCelda(p){ return p.materiales ? '<span style="color:var(--prod);font-weight:600">✓</span>' : '<span style="color:#C0392B;font-weight:600">✗</span>'; }
+
+const COL_NUMERO    = { key:'numero', label:'#', getValue:p=>p.numero||'', filterType:'text' };
+const COL_NOMBRE    = { key:'nombre', label:'Proyecto', getValue:p=>p.nombre||'', filterType:'text' };
+const COL_CLIENTE   = { key:'cliente', label:'Cliente', getValue:p=>p.cliente||'', filterType:'text' };
+const COL_TIPO      = { key:'tipo', label:'Tipo', getValue:p=>p.tipo||'Sin tipo', filterType:'select', options:['Estaciones de Servicio','Comerciales','Muebles de Cocina','Muebles Especiales','Edificios','Sin tipo'] };
+const COL_ESTADO    = { key:'estado', label:'Estado', getValue:p=>ETAPA_MAP[p.estado]?.label || p.estado || '', filterType:'select', options:ETAPAS.map(e=>e.label), render:p=>estadoBadge(p.estado) };
+const COL_FAB       = { key:'fabAsignada', label:'Fabricación', getValue:fmtFabTexto, filterType:'select', options:['RCDF','LUIS','MyD','ANEXO','PABLO','Sin asignar'], render:fmtFabCelda };
+const COL_MONTO     = { key:'monto', label:'Monto', getValue:p=>Number(p.monto||0), render:fmtMonto };
+const COL_PROD      = { key:'prod', label:'Prod.%', getValue:p=>Number(p.prod||0), render:p=>(p.prod||0)+'%' };
+const COL_FACT      = { key:'fact', label:'Fact.%', getValue:p=>Number(p.fact||0), render:p=>(p.fact||0)+'%' };
+const COL_COBRO     = { key:'cobro', label:'Cobro%', getValue:p=>Number(p.cobro||0), render:p=>(p.cobro||0)+'%' };
+const COL_ENTREGA   = { key:'entrega', label:'Entrega', getValue:p=>p.entrega||'', render:fmtEntrega };
+const COL_MATERIALES= { key:'materiales', label:'Materiales', getValue:p=>p.materiales?'si':'no', filterType:'select', options:['si','no'], optionLabel:o=>o==='si'?'Comprados':'Pendientes', render:fmtMaterialesCelda };
+
+function calcProyectoConIva(p) {
+  const montoBase = Number(p.monto||0);
+  const iva = p.masIva ? montoBase * Number(p.baseIva||100)/100 * Number(p.alicuotaIva||21)/100 : 0;
+  return montoBase + iva;
+}
+function calcPagado(p) {
+  return (p.pagos||[]).reduce((a,x)=>a+Number(x.montoPesos||x.monto||0),0);
+}
+function calcACobrar(p) {
+  return calcTotalConIva(p) - calcPagado(p);
+}
+function fmtPesos(n) { return '$' + Number(n||0).toLocaleString('es-AR'); }
+
+const COL_PROY_IVA  = { key:'proyIva', label:'Proyecto+IVA', getValue:p=>calcProyectoConIva(p), render:p=>fmtPesos(calcProyectoConIva(p)) };
+const COL_ADIC_IVA  = { key:'adicIva', label:'Adicionales+IVA', getValue:p=>calcTotalAdicionales(p.adicionales||[]), render:p=>fmtPesos(calcTotalAdicionales(p.adicionales||[])) };
+const COL_PAGADO    = { key:'pagado', label:'Pagado', getValue:p=>calcPagado(p), render:p=>fmtPesos(calcPagado(p)) };
+const COL_A_COBRAR  = { key:'aCobrar', label:'A cobrar', getValue:p=>calcACobrar(p), render:p=>fmtPesos(calcACobrar(p)) };
+
+const GENERAL_COLS       = [COL_NUMERO, COL_NOMBRE, COL_CLIENTE, COL_TIPO, COL_ESTADO, COL_FAB, COL_MONTO, COL_PROD, COL_FACT, COL_COBRO, COL_ENTREGA];
+const FINANCIERO_COLS    = [COL_NUMERO, COL_NOMBRE, COL_CLIENTE, COL_ESTADO, COL_PROY_IVA, COL_ADIC_IVA, COL_PAGADO, COL_A_COBRAR, COL_ENTREGA];
+const FABRICACION_COLS   = [COL_NUMERO, COL_NOMBRE, COL_CLIENTE, COL_ESTADO, COL_FAB, COL_MATERIALES, COL_ENTREGA];
+const DOCUMENTACION_COLS = [COL_NUMERO, COL_NOMBRE, COL_CLIENTE, COL_ESTADO, COL_ENTREGA];
+const PRESUPUESTO_COLS   = [COL_NUMERO, COL_NOMBRE, COL_CLIENTE, COL_ESTADO, COL_MONTO, COL_ENTREGA];
+
+function renderReportTable(tabKey, containerId, columns, rawList) {
+  const state = tableState[tabKey];
+  let list = rawList.filter(p => columns.every(col => {
+    const val = state.filters[col.key];
+    if (!val) return true;
+    const cellVal = col.getValue(p);
+    if (col.filterType === 'select') return String(cellVal) === val;
+    return String(cellVal).toLowerCase().includes(String(val).toLowerCase());
+  }));
+  if (state.sort.key) {
+    const col = columns.find(c => c.key === state.sort.key);
+    if (col) {
+      list = [...list].sort((a,b) => {
+        let va = col.getValue(a), vb = col.getValue(b);
+        if (typeof va === 'string') va = va.toLowerCase();
+        if (typeof vb === 'string') vb = vb.toLowerCase();
+        if (va == null) va = '';
+        if (vb == null) vb = '';
+        if (va < vb) return -1 * state.sort.dir;
+        if (va > vb) return 1 * state.sort.dir;
+        return 0;
+      });
+    }
+  }
+
+  const el = document.getElementById(containerId);
+  const theadLabels = columns.map(col => {
+    const arrow = state.sort.key === col.key ? (state.sort.dir === 1 ? ' ▲' : ' ▼') : '';
+    return `<th onclick="setTableSort('${tabKey}','${col.key}')">${col.label}${arrow}</th>`;
+  }).join('');
+  const theadFilters = columns.map(col => {
+    if (col.filterType === 'select') {
+      const opts = col.options || [];
+      return `<th><select onchange="setTableFilter('${tabKey}','${col.key}',this.value)">
+        <option value="">Todos</option>
+        ${opts.map(o => `<option value="${o}" ${state.filters[col.key]===String(o)?'selected':''}>${col.optionLabel ? col.optionLabel(o) : o}</option>`).join('')}
+      </select></th>`;
+    }
+    if (col.filterType === 'text') {
+      return `<th><input type="text" placeholder="Filtrar..." value="${state.filters[col.key]||''}" onchange="setTableFilter('${tabKey}','${col.key}',this.value)"></th>`;
+    }
+    return '<th></th>';
+  }).join('');
+
+  if (!list.length) {
+    el.innerHTML = `<div class="rep-table-wrap"><table class="rep-table"><thead><tr class="rep-table-head">${theadLabels}</tr><tr class="rep-table-filters">${theadFilters}</tr></thead></table></div><div class="empty" style="padding:20px 0">Sin resultados con los filtros aplicados.</div>`;
+    return;
+  }
+
+  const rows = list.map(p => `<tr onclick="openProject('${p.id}')">${columns.map(col => `<td>${col.render ? col.render(p) : col.getValue(p)}</td>`).join('')}</tr>`).join('');
+  el.innerHTML = `<div class="rep-table-wrap"><table class="rep-table"><thead><tr class="rep-table-head">${theadLabels}</tr><tr class="rep-table-filters">${theadFilters}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+window.renderReporteFinanciero = function renderReporteFinanciero() {
+  const desde = document.getElementById('fin-desde')?.value;
+  const hasta = document.getElementById('fin-hasta')?.value;
+  const tipo = document.getElementById('fin-tipo')?.value || 'todos';
+  let list = [...allProjects];
+  if (tipo !== 'todos') list = list.filter(p => p.tipo === tipo);
+  if (desde) list = list.filter(p => !p.entrega || p.entrega >= desde);
+  if (hasta) list = list.filter(p => !p.entrega || p.entrega <= hasta);
+
+  const total = list.length;
+  const montoTotal = list.reduce((a,p)=>a+calcTotalConIva(p),0);
+  const pagadoTotal = list.reduce((a,p)=>a+calcPagado(p),0);
+  const aCobrarTotal = montoTotal - pagadoTotal;
+  const avgProd = total ? Math.round(list.reduce((a,p)=>a+(p.prod||0),0)/total) : 0;
+  const avgFact = total ? Math.round(list.reduce((a,p)=>a+(p.fact||0),0)/total) : 0;
+  const avgCobro = total ? Math.round(list.reduce((a,p)=>a+(p.cobro||0),0)/total) : 0;
+
+  document.getElementById('fin-monto').textContent = '$' + montoTotal.toLocaleString('es-AR');
+  document.getElementById('fin-pagado').textContent = '$' + pagadoTotal.toLocaleString('es-AR');
+  document.getElementById('fin-a-cobrar').textContent = '$' + aCobrarTotal.toLocaleString('es-AR');
+  document.getElementById('fin-prod').textContent = avgProd + '%';
+  document.getElementById('fin-fact').textContent = avgFact + '%';
+  document.getElementById('fin-cobro').textContent = avgCobro + '%';
+
+  document.getElementById('fin-etapas').innerHTML = ETAPAS.map(e => {
+    const enEtapa = list.filter(p => p.estado === e.id);
+    if (!enEtapa.length) return '';
+    const monto = enEtapa.reduce((a,p)=>a+calcTotalConIva(p),0);
+    return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span>${e.label}</span>
+      <span style="font-weight:600">$${monto.toLocaleString('es-AR')}</span>
+    </div>`;
+  }).join('') || '<div class="empty" style="padding:12px 0;font-size:13px">Sin datos.</div>';
+
+  renderReportTable('financiero', 'fin-table', FINANCIERO_COLS, list);
+};
+
+window.renderReporteFabricacion = function renderReporteFabricacion() {
+  const desde = document.getElementById('fab-desde')?.value;
+  const hasta = document.getElementById('fab-hasta')?.value;
+  const tipo = document.getElementById('fab-tipo')?.value || 'todos';
+  let base = allProjects.filter(p => ['fabricacion','fabricado'].includes(p.estado));
+  if (tipo !== 'todos') base = base.filter(p => p.tipo === tipo);
+  if (desde) base = base.filter(p => !p.entrega || p.entrega >= desde);
+  if (hasta) base = base.filter(p => !p.entrega || p.entrega <= hasta);
+
+  document.getElementById('fab-en-fab').textContent = base.filter(p=>p.estado==='fabricacion').length;
+  document.getElementById('fab-fabricados').textContent = base.filter(p=>p.estado==='fabricado').length;
+  document.getElementById('fab-mat-si').textContent = base.filter(p=>p.materiales).length;
+  document.getElementById('fab-mat-no').textContent = base.filter(p=>!p.materiales).length;
+
+  const fabOps = ['RCDF','LUIS','MyD','ANEXO','PABLO','Sin asignar'];
+  const fabCount = {};
+  fabOps.forEach(f => fabCount[f] = 0);
+  base.forEach(p => {
+    const fabs = Array.isArray(p.fabAsignada) ? p.fabAsignada : (p.fabAsignada ? [p.fabAsignada] : []);
+    if (!fabs.length) { fabCount['Sin asignar']++; }
+    else { fabs.forEach(f => { fabCount[f] = (fabCount[f]||0) + 1; }); }
+  });
+  const total = base.length;
+  document.getElementById('fab-asignada').innerHTML = fabOps.map(f => {
+    const cnt = fabCount[f] || 0;
+    if (!cnt) return '';
+    const pct = total ? Math.round(cnt/total*100) : 0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${f}</span>
+        <span style="font-weight:600">${cnt} <span style="color:var(--text-muted);font-weight:400">(${pct}%)</span></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill fill-cobro" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('') || '<div class="empty" style="padding:12px 0;font-size:13px">Sin datos.</div>';
+
+  renderReportTable('fabricacion', 'fab-table', FABRICACION_COLS, base);
+};
+
+window.renderReporteDocumentacion = function renderReporteDocumentacion() {
+  const desde = document.getElementById('doc-desde')?.value;
+  const hasta = document.getElementById('doc-hasta')?.value;
+  const tipo = document.getElementById('doc-tipo')?.value || 'todos';
+  let base = allProjects.filter(p => ['documentacion','documentado'].includes(p.estado));
+  if (tipo !== 'todos') base = base.filter(p => p.tipo === tipo);
+  if (desde) base = base.filter(p => !p.entrega || p.entrega >= desde);
+  if (hasta) base = base.filter(p => !p.entrega || p.entrega <= hasta);
+
+  document.getElementById('doc-en-doc').textContent = base.filter(p=>p.estado==='documentacion').length;
+  document.getElementById('doc-documentados').textContent = base.filter(p=>p.estado==='documentado').length;
+
+  renderReportTable('documentacion', 'doc-table', DOCUMENTACION_COLS, base);
+};
+
+window.renderReportePresupuesto = function renderReportePresupuesto() {
+  const desde = document.getElementById('pres-desde')?.value;
+  const hasta = document.getElementById('pres-hasta')?.value;
+  const tipo = document.getElementById('pres-tipo')?.value || 'todos';
+  let base = allProjects.filter(p => ['presupuesto','presup_enviado','presup_ok'].includes(p.estado));
+  if (tipo !== 'todos') base = base.filter(p => p.tipo === tipo);
+  if (desde) base = base.filter(p => !p.entrega || p.entrega >= desde);
+  if (hasta) base = base.filter(p => !p.entrega || p.entrega <= hasta);
+
+  document.getElementById('pres-en-pres').textContent = base.filter(p=>p.estado==='presupuesto').length;
+  document.getElementById('pres-enviados').textContent = base.filter(p=>p.estado==='presup_enviado').length;
+  document.getElementById('pres-ok').textContent = base.filter(p=>p.estado==='presup_ok').length;
+  const montoTotal = base.reduce((a,p)=>a+Number(p.monto||0),0);
+  document.getElementById('pres-monto').textContent = '$' + montoTotal.toLocaleString('es-AR');
+
+  renderReportTable('presupuesto', 'pres-table', PRESUPUESTO_COLS, base);
+};
+
+function startApp() {
+  cargarEstudios();
+  cargarInstaladores();
+  if (unsubscribe) unsubscribe();
+  const q = query(collection(db,'proyectos'), orderBy('createdAt','desc'));
+  unsubscribe = onSnapshot(q, snap => {
+    allProjects = snap.docs.map(d=>({id:d.id,...d.data(),obs:d.data().obs||[]}));
+    actualizarSelectMeses();
+    renderList();
+    renderReports();
+    calcularBadgePendientes();
+    renderPendientes();
+    if (currentProj) {
+      const updated = allProjects.find(p=>p.id===currentProj.id);
+      if (updated) currentProj = updated;
+    }
+  });
+}
+
+// LOGIN con Firebase Auth
+window.doLogin = async function() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  const btn = document.querySelector('.btn-login');
+  btn.textContent = 'Ingresando...';
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    err.classList.remove('show');
+  } catch(e) {
+    err.classList.add('show');
+    btn.textContent = 'Ingresar';
+    btn.disabled = false;
+  }
+};
+
+// Detectar cambio de estado de autenticación
+onAuthStateChanged(auth, (firebaseUser) => {
+  if (firebaseUser) {
+    const email = firebaseUser.email.toLowerCase();
+    const perfil = PERFILES[email] || { nombre: email.split('@')[0].toUpperCase(), rol: 'Usuario', cls: 'av-admin' };
+    currentUser = { ...perfil, email };
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'flex';
+    const av = document.getElementById('topbar-avatar');
+    av.className = 'avatar ' + currentUser.cls;
+    av.textContent = currentUser.nombre.slice(0,2);
+    document.getElementById('menu-name').textContent = currentUser.nombre;
+    document.getElementById('menu-role').textContent = currentUser.rol;
+    const btn = document.querySelector('.btn-login');
+    if (btn) { btn.textContent = 'Ingresar'; btn.disabled = false; }
+    startApp();
+  } else {
+    currentUser = null;
+    if (unsubscribe) unsubscribe();
+    document.getElementById('main-app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+});
+
+window.doLogout = async function() {
+  await signOut(auth);
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('user-menu').classList.remove('open');
+};
+
+window.toggleUserMenu = function() { document.getElementById('user-menu').classList.toggle('open'); };
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('user-menu');
+  const av = document.getElementById('topbar-avatar');
+  if (menu && !menu.contains(e.target) && e.target !== av) menu.classList.remove('open');
+});
+
+window.filterFechas = function() {
+  currentDesde = document.getElementById('filtro-desde').value;
+  currentHasta = document.getElementById('filtro-hasta').value;
+  renderList();
+};
+
+window.limpiarFiltros = function() {
+  currentFilter = 'todos';
+  currentTipo = 'todos';
+  currentBusqueda = '';
+  currentDesde = '';
+  currentHasta = '';
+  currentEstudio = 'todos';
+  currentFabFiltro = 'todos';
+  currentMes = 'todos';
+  filtroPendientes = false;
+  const btn = document.getElementById('btn-pendientes-filtro');
+  if(btn) btn.classList.remove('active');
+  document.getElementById('filtro-busqueda').value = '';
+  document.getElementById('filtro-etapa').value = 'todos';
+  document.getElementById('filtro-tipo').value = 'todos';
+  document.getElementById('filtro-desde').value = '';
+  document.getElementById('filtro-hasta').value = '';
+  document.getElementById('filtro-estudio').value = 'todos';
+  document.getElementById('filtro-fab').value = 'todos';
+  document.getElementById('filtro-mes').value = 'todos';
+  renderList();
+};
+
+window.filterBusqueda = function(el) {
+  currentBusqueda = el.value.trim();
+  renderList();
+};
+
+// Actualizar renderList para buscar en nombre, número, cliente y vendedor
+
+window.filterTipoSelect = function(el) {
+  currentTipo = el.value;
+  renderList();
+};
+
+window.filterProjSelect = function(el) {
+  currentFilter = el.value;
+  renderList();
+};
+
+window.filterProj = function(el, val) {
+  currentFilter = val;
+  renderList();
+};
+
+window.openProject = function(id) {
+  currentProj = allProjects.find(p=>p.id===id);
+  renderDetail();
+  showView('detail');
+};
+
+function renderDetail() {
+  const p = currentProj;
+  const mf = p.monto ? '$'+Number(p.monto).toLocaleString('es-AR') : '—';
+  document.getElementById('detail-content').innerHTML = `
+    <div style="margin-bottom:14px">
+      ${p.estado === 'cancelado' && p.cancelacion ? `
+        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:var(--radius);padding:12px;margin-bottom:12px">
+          <div style="font-size:12px;font-weight:700;color:#DC2626;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">⚠️ Proyecto cancelado</div>
+          <div style="font-size:13px;font-weight:600;color:#991B1B">${p.cancelacion.motivo}</div>
+          <div style="font-size:13px;color:#7F1D1D;margin-top:4px">${p.cancelacion.detalle}</div>
+          <div style="font-size:11px;color:#B91C1C;margin-top:6px">Por ${p.cancelacion.usuario} — ${p.cancelacion.fecha}</div>
+        </div>` : ''}
+      ${p.numero?`<div class="proj-num" style="margin-bottom:4px"># ${p.numero}</div>`:''}
+      ${true ? `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <input id="inp-nombre" value="${p.nombre}" style="flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:15px;font-weight:600;font-family:var(--font);background:var(--bg);color:var(--text);outline:none">
+          <button onclick="saveNombre()" style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:7px 12px;font-size:12px;cursor:pointer;font-family:var(--font);white-space:nowrap">Guardar</button>
+        </div>
+      ` : `<div class="proj-name" style="font-size:16px;margin-bottom:6px">${p.nombre}</div>`}
+      <div class="proj-client" style="margin-bottom:6px">${p.cliente}</div>
+      ${fechaEntregaHTML(p.entrega)}
+      <div style="margin-top:10px">${pipelineHTML(p.estado)}</div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Tipo de proyecto</div>
+      <select class="form-input" id="sel-tipo" onchange="saveTipo(this.value)">
+        <option value="" ${!p.tipo?'selected':''}>Sin especificar</option>
+        <option value="Estaciones de Servicio" ${p.tipo==='Estaciones de Servicio'?'selected':''}>Estaciones de Servicio</option>
+        <option value="Comerciales" ${p.tipo==='Comerciales'?'selected':''}>Comerciales</option>
+        <option value="Muebles de Cocina" ${p.tipo==='Muebles de Cocina'?'selected':''}>Muebles de Cocina</option>
+        <option value="Muebles Especiales" ${p.tipo==='Muebles Especiales'?'selected':''}>Muebles Especiales</option>
+        <option value="Edificios" ${p.tipo==='Edificios'?'selected':''}>Edificios</option>
+      </select>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Vendedor</div>
+      <select class="form-input" id="sel-vendedor" onchange="saveVendedor(this.value)">
+        <option value="" ${!p.vendedor?'selected':''}>Sin asignar</option>
+        ${['ERNESTO','JAVIER','LOCAL','DANI','AYELEN','CANDRIA','NATI'].map(v=>`<option value="${v}" ${p.vendedor===v?'selected':''}>${v}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Estudio de arquitectura</div>
+      <select class="form-input" id="sel-estudio" onchange="saveEstudio(this.value)" style="margin-bottom:8px">
+        <option value="" ${!p.estudio?'selected':''}>Sin asignar</option>
+        ${(window.ESTUDIOS_LIST||['LAR','SCHINOCA','CAFISI','DDM','SASKY','DADAMO','NATALIA BZ','MICO','LUIS GONZALEZ']).map(e=>`<option value="${e}" ${p.estudio===e?'selected':''}>${e}</option>`).join('')}
+      </select>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="inp-nuevo-estudio" placeholder="Agregar nuevo estudio..." style="flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:7px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none">
+        <button onclick="agregarNuevoEstudio()" style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font);white-space:nowrap">+ Agregar</button>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Materiales</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:6px 4px;color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Material</th>
+            <th style="text-align:center;padding:6px 4px;color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Aplica</th>
+            <th style="text-align:center;padding:6px 4px;color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Comprado</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${['MADERA','HERRAJES','MESADAS','PUERTAS DE VIDRIO','ESTRUCTURAS'].map(mat => {
+            const key = mat.replace(/ /g,'_').toLowerCase();
+            const aplica = (p.materiales||{})[key+'_aplica'] || false;
+            const comprado = (p.materiales||{})[key+'_comprado'] || false;
+            return `<tr style="border-top:1px solid var(--border)">
+              <td style="padding:10px 4px;font-weight:500">${mat}</td>
+              <td style="text-align:center;padding:10px 4px">
+                <button onclick="toggleMaterial('${key}','aplica')" style="border:none;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);background:${aplica?'#D1FAE5':'#F3F4F6'};color:${aplica?'#065F46':'#6B7280'}">${aplica?'✓ SÍ':'✗ NO'}</button>
+              </td>
+              <td style="text-align:center;padding:10px 4px">
+                <button onclick="toggleMaterial('${key}','comprado')" ${!aplica?'disabled':''} style="border:none;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;cursor:${aplica?'pointer':'not-allowed'};font-family:var(--font);background:${!aplica?'#F9F9F9':comprado?'#D1FAE5':'#F3F4F6'};color:${!aplica?'#D1D5DB':comprado?'#065F46':'#6B7280'}">${comprado?'✓ SÍ':'✗ NO'}</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Fabricación asignada</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['RCDF','LUIS','MyD','ANEXO','PABLO'].map(op => {
+          const sel = (p.fabAsignada||[]).includes ? (p.fabAsignada||[]).includes(op) : (p.fabAsignada||'')===op;
+          return `<button onclick="toggleFabricacion('${op}')" id="fab-btn-${op}" style="border:1px solid ${sel?'var(--accent)':'var(--border)'};background:${sel?'var(--accent-light)':'var(--surface)'};color:${sel?'var(--accent)':'var(--text-secondary)'};border-radius:var(--radius);padding:8px 16px;font-size:13px;font-weight:${sel?'600':'400'};cursor:pointer;font-family:var(--font)">${sel?'✓ ':''} ${op}</button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Etapa del proyecto</div>
+      <div class="etapas-grid">
+        ${ETAPAS.map((e,i)=>`
+          <button class="etapa-btn ${p.estado===e.id?'selected':''}" onclick="saveEstado('${e.id}')">
+            <span class="etapa-num">${i+1}</span>
+            <span>${e.label}</span>
+            ${p.estado===e.id?'<i class="ti ti-check" style="margin-left:auto;font-size:16px"></i>':''}
+          </button>`).join('')}
+      </div>
+      ${currentUser.nombre==='FERNANDO' ? `
+        <button onclick="deleteProject()" style="width:100%;margin-top:14px;padding:10px;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px">
+          <i class="ti ti-trash" style="font-size:15px"></i> Eliminar proyecto definitivamente
+        </button>` : ''}
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Fecha de entrega programada</div>
+      <input type="date" class="form-input" id="inp-entrega" value="${p.entrega||''}" style="margin-bottom:10px">
+      <button class="btn-primary" onclick="saveEntrega()" style="width:100%">Guardar fecha</button>
+    </div>
+
+    <!-- FINANZAS DEL PROYECTO -->
+    <div class="detail-section" style="padding:0;overflow:hidden;background:#EFF6FF;border-color:#BFDBFE">
+      <!-- RESUMEN SIEMPRE VISIBLE -->
+      <div style="padding:14px">
+        <div style="font-size:12px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.1em;background:#2C1810;padding:10px 14px;text-align:center;margin:-14px -14px 14px -14px;display:flex;align-items:center;justify-content:center;gap:6px"><i class="ti ti-cash" style="font-size:15px"></i> Finanzas del proyecto</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;text-align:center">
+          <div style="background:var(--bg);border-radius:var(--radius);padding:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px">Proyecto${p.masIva?' +IVA':''}</div>
+            <div style="font-size:13px;font-weight:700">$${calcProyectoConIva(p).toLocaleString('es-AR')}</div>
+          </div>
+          <div style="background:var(--bg);border-radius:var(--radius);padding:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px">Adicionales +IVA</div>
+            <div style="font-size:13px;font-weight:700">$${calcTotalAdicionales(p.adicionales||[]).toLocaleString('es-AR')}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;text-align:center">
+          <div style="background:#ECFDF5;border-radius:var(--radius);padding:10px">
+            <div style="font-size:10px;color:#065F46;margin-bottom:3px">Pagado</div>
+            <div style="font-size:15px;font-weight:600;color:#065F46" id="resumen-cobrado">$${calcPagado(p).toLocaleString('es-AR')}</div>
+          </div>
+          <div style="background:#FEF2F2;border-radius:var(--radius);padding:10px">
+            <div style="font-size:10px;color:#991B1B;margin-bottom:3px">A cobrar</div>
+            <div style="font-size:15px;font-weight:600;color:#991B1B" id="resumen-saldo">$${(calcTotalConIva(p) - calcPagado(p)).toLocaleString('es-AR')}</div>
+          </div>
+        </div>
+        <!-- BOTÓN DESPLEGAR -->
+        <button onclick="toggleFinanzas()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;background:rgba(44,24,16,.8);border:none;border-radius:var(--radius);cursor:pointer;font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.04em;color:#fff">
+          <span id="finanzas-label">VER FINANZAS EN DETALLE</span>
+          <i class="ti ti-chevron-down" id="finanzas-chevron" style="font-size:15px;transition:transform .2s;color:#fff"></i>
+        </button>
+      </div>
+
+      <!-- DETALLE COLAPSABLE -->
+      <div id="finanzas-body" style="display:none;border-top:1px solid #BFDBFE;padding:14px;background:#EFF6FF">
+        ${(()=>{
+          const montoBase = Number(p.monto||0);
+          const adicSinIva = calcMontoAdicSinIva(p.adicionales||[]);
+          const ivaAdic = calcIvaAdicionales(p.adicionales||[]);
+          const subtotal = montoBase + adicSinIva;
+          const ivaProyecto = p.masIva ? subtotal * Number(p.baseIva||100)/100 * Number(p.alicuotaIva||21)/100 : 0;
+          const ivaTotal = ivaProyecto + ivaAdic;
+          const totalConIva = subtotal + ivaTotal;
+          return `
+          <!-- 1. MONTO DEL PROYECTO -->
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Monto del proyecto</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:14px;color:var(--text-muted)">$</span>
+              <input type="number" id="inp-monto" value="${p.monto||0}" style="flex:1;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-weight:600;font-family:var(--font);background:var(--bg);color:var(--text);outline:none">
+              <button onclick="saveMonto()" style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:8px 14px;font-size:13px;cursor:pointer;font-family:var(--font);white-space:nowrap">Guardar</button>
+            </div>
+          </div>
+
+          <!-- 2. VALOR USD -->
+          <div style="padding:10px;background:var(--bg);border-radius:var(--radius);margin-bottom:14px">
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Valor cerrado en USD (informativo)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+              <div>
+                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Monto USD</label>
+                <input type="number" id="inp-usd" value="${p.valorUSD||''}" placeholder="0" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-weight:600;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Cotización $</label>
+                <input type="number" id="inp-cotizacion" value="${p.cotizacionUSD||''}" placeholder="Ej: 1250" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+              </div>
+            </div>
+            ${p.valorUSD?`<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Equiv: $${(Number(p.valorUSD)*Number(p.cotizacionUSD||1)).toLocaleString('es-AR')}</div>`:''}
+            <button onclick="saveValorUSD()" style="width:100%;background:transparent;border:1px solid var(--border-strong);border-radius:var(--radius);padding:6px;font-size:13px;cursor:pointer;font-family:var(--font);color:var(--text)">Guardar valor USD</button>
+          </div>
+
+          <!-- 3. CONFIGURACIÓN IVA -->
+          <div style="padding:10px;background:var(--bg);border-radius:var(--radius);margin-bottom:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${p.masIva?'10px':'0'}">
+              <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Configuración IVA</span>
+              <button onclick="toggleIva()" style="border:none;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);background:${p.masIva?'#D1FAE5':'#F3F4F6'};color:${p.masIva?'#065F46':'#6B7280'}">
+                ${p.masIva ? '✓ Más IVA' : '✗ Sin IVA'}
+              </button>
+            </div>
+            ${p.masIva ? `
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <span style="font-size:12px;color:var(--text-secondary)">Alíc:</span>
+                ${['10.5','21','27'].map(ali=>`<button onclick="saveAlicuota('${ali}')" style="border:1px solid ${(p.alicuotaIva||'21')===ali?'var(--accent)':'var(--border)'};background:${(p.alicuotaIva||'21')===ali?'var(--accent-light)':'var(--surface)'};color:${(p.alicuotaIva||'21')===ali?'var(--accent)':'var(--text-secondary)'};border-radius:var(--radius);padding:4px 10px;font-size:12px;font-weight:${(p.alicuotaIva||'21')===ali?'600':'400'};cursor:pointer;font-family:var(--font)">${ali}%</button>`).join('')}
+                <span style="font-size:12px;color:var(--text-secondary);margin-left:8px">Base:</span>
+                <input type="number" id="inp-base-iva" value="${p.baseIva||100}" min="0" max="100" style="width:55px;border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px;font-size:12px;font-family:var(--font);background:var(--surface);color:var(--text);outline:none">
+                <span style="font-size:12px;color:var(--text-muted)">%</span>
+                <button onclick="saveBaseIva()" style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:4px 10px;font-size:12px;cursor:pointer;font-family:var(--font)">OK</button>
+              </div>` : ''}
+          </div>
+
+          <!-- 4. ADICIONALES -->
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Adicionales</div>
+            <div id="adicionales-list">${renderAdicionales(p.adicionales||[])}</div>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                <input type="number" id="adic-monto" placeholder="Monto $" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none;width:100%">
+                <input type="text" id="adic-desc" placeholder="Descripción" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none;width:100%">
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                  <input type="checkbox" id="adic-iva" onchange="toggleAdicIva()" style="width:16px;height:16px;cursor:pointer"> Más IVA
+                </label>
+                <div id="adic-iva-opciones" style="display:none;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:12px;color:var(--text-muted)">Alíc:</span>
+                  ${['10.5','21','27'].map(a=>`<label style="display:flex;align-items:center;gap:3px;font-size:12px;cursor:pointer"><input type="radio" name="adic-alicuota" value="${a}" ${a==='21'?'checked':''} style="cursor:pointer"> ${a}%</label>`).join('')}
+                  <span style="font-size:12px;color:var(--text-muted)">Base:</span>
+                  <input type="number" id="adic-base" value="100" min="0" max="100" style="width:55px;border:1px solid var(--border);border-radius:var(--radius);padding:3px 6px;font-size:12px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none">
+                  <span style="font-size:12px;color:var(--text-muted)">%</span>
+                </div>
+              </div>
+              <button class="btn-primary" onclick="agregarAdicional()" style="width:100%">Agregar adicional</button>
+            </div>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between">
+              <span style="font-size:13px;font-weight:600;color:var(--text-secondary)">Total adicionales</span>
+              <span style="font-size:14px;font-weight:700;color:var(--accent)" id="total-con-adicionales">$${adicSinIva.toLocaleString('es-AR')}</span>
+            </div>
+          </div>
+
+          <!-- 5. DESGLOSE FINANCIERO -->
+          <div style="background:var(--bg);border-radius:var(--radius);overflow:hidden;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text-secondary)">Monto original</span>
+              <span style="font-size:12px;font-weight:500">$${montoBase.toLocaleString('es-AR')}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text-secondary)">Adicionales (sin IVA)</span>
+              <span style="font-size:12px;font-weight:500">$${adicSinIva.toLocaleString('es-AR')}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.02)">
+              <span style="font-size:12px;font-weight:600">Subtotal sin IVA</span>
+              <span style="font-size:12px;font-weight:700">$${subtotal.toLocaleString('es-AR')}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text-secondary)">IVA proyecto${p.masIva?` (${p.alicuotaIva||21}% s/${p.baseIva||100}%)`:' (no aplica)'}</span>
+              <span style="font-size:12px;font-weight:500;color:#4338CA">$${ivaProyecto.toLocaleString('es-AR')}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border)">
+              <span style="font-size:12px;color:var(--text-secondary)">IVA adicionales</span>
+              <span style="font-size:12px;font-weight:500;color:#4338CA">$${ivaAdic.toLocaleString('es-AR')}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px;background:var(--accent-light)">
+              <span style="font-size:13px;font-weight:700;color:var(--accent)">Total con IVA</span>
+              <span style="font-size:15px;font-weight:700;color:var(--accent)">$${totalConIva.toLocaleString('es-AR')}</span>
+            </div>
+          </div>
+
+          <!-- 6. PAGOS -->
+          <div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Pagos registrados</div>
+            <div id="pagos-list">${renderPagos(p.pagos||[])}</div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+              <div style="font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:8px">Registrar pago</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                <input type="number" id="pago-monto" placeholder="Monto" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none;width:100%">
+                <select id="pago-moneda" onchange="toggleCotizacionPago()" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none;width:100%">
+                  <option value="ARS">$ Pesos</option>
+                  <option value="USD">U$S Dólares</option>
+                </select>
+              </div>
+              <div id="pago-cotiz-wrap" style="display:none;margin-bottom:8px">
+                <input type="number" id="pago-cotizacion" placeholder="Cotización $ por U$S" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                <input type="date" id="pago-fecha" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none;width:100%">
+                <input type="text" id="pago-desc" placeholder="Descripción (ej: Anticipo)" style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none;width:100%">
+              </div>
+              <button class="btn-primary" onclick="agregarPago()" style="width:100%">Registrar pago</button>
+            </div>
+          </div>`;
+        })()}
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Avance del proyecto</div>
+      <div class="prog-row-lg">
+        <div class="prog-label-lg"><span style="display:flex;align-items:center;gap:6px"><i class="ti ti-tool" style="color:var(--prod)"></i>Producción</span><span id="lbl-prod">${p.prod||0}%</span></div>
+        <div class="prog-track-lg"><div class="prog-fill-lg fill-prod" id="bar-prod" style="width:${p.prod||0}%"></div></div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="${p.prod||0}" id="sl-prod" oninput="updateSlider('prod',this.value)"></div>
+      </div>
+      <div class="prog-row-lg">
+        <div class="prog-label-lg"><span style="display:flex;align-items:center;gap:6px"><i class="ti ti-receipt" style="color:var(--fact)"></i>Facturación</span><span id="lbl-fact">${p.fact||0}%</span></div>
+        <div class="prog-track-lg"><div class="prog-fill-lg fill-fact" id="bar-fact" style="width:${p.fact||0}%"></div></div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="${p.fact||0}" id="sl-fact" oninput="updateSlider('fact',this.value)"></div>
+      </div>
+      <div class="prog-row-lg">
+        <div class="prog-label-lg"><span style="display:flex;align-items:center;gap:6px"><i class="ti ti-cash" style="color:var(--cobro)"></i>Cobro</span><span id="lbl-cobro">${p.cobro||0}%</span></div>
+        <div class="prog-track-lg"><div class="prog-fill-lg fill-cobro" id="bar-cobro" style="width:${p.cobro||0}%"></div></div>
+        <div class="slider-wrap"><input type="range" min="0" max="100" value="${p.cobro||0}" id="sl-cobro" oninput="updateSlider('cobro',this.value)"></div>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:12px" onclick="saveAvances()">Guardar avances</button>
+    </div>
+
+    ${['inst_prog','inst_obs','inst_ok'].includes(p.estado) ? `
+    <div class="detail-section">
+      <div class="detail-section-title">📅 Datos de instalación</div>
+      ${p.instalacion ? `
+        <div style="background:var(--bg);border-radius:var(--radius);padding:10px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:12px;color:var(--text-muted)">Fecha</span>
+            <span style="font-size:13px;font-weight:600">${p.instalacion.fecha||'—'}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:12px;color:var(--text-muted)">Horario</span>
+            <span style="font-size:13px;font-weight:600">${p.instalacion.horaDesde||'—'} ${p.instalacion.horaHasta?'→ '+p.instalacion.horaHasta:''}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-size:12px;color:var(--text-muted)">Instaladores</span>
+            <span style="font-size:13px;font-weight:600">${(p.instalacion.instaladores||[]).join(', ')||'—'}</span>
+          </div>
+        </div>
+        <button onclick="saveEstado('inst_prog')" style="width:100%;border:1px solid var(--border);background:transparent;border-radius:var(--radius);padding:7px;font-size:13px;cursor:pointer;font-family:var(--font);color:var(--text-secondary)">✏️ Editar datos de instalación</button>
+      ` : `<button onclick="saveEstado('inst_prog')" class="btn-primary" style="width:100%">Cargar datos de instalación</button>`}
+    </div>` : ''}
+
+    ${['inst_obs','inst_ok'].includes(p.estado) ? `
+    <div class="detail-section" style="border-color:${!p.informe?.texto&&!p.informe?.archivos?.length?'#FECACA':'var(--border)'}">
+      <div class="detail-section-title">📋 Informe de instalación ${!p.informe?.texto&&!p.informe?.archivos?.length?'⚠️ REQUERIDO':''}</div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea id="informe-texto" placeholder="Describí el resultado de la instalación..." style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);resize:none;height:100px;outline:none">${p.informe?.texto||''}</textarea>
+      </div>
+      <button class="btn-primary" onclick="guardarInforme()" style="width:100%;margin-bottom:12px">Guardar descripción</button>
+      ${p.informe?.archivos?.length ? `
+        <div style="margin-bottom:10px">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Archivos adjuntos</div>
+          ${p.informe.archivos.map((a,i)=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+              <a href="${a.url}" target="_blank" style="font-size:13px;color:#2563EB;text-decoration:none"><i class="ti ti-file" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>${a.nombre}</a>
+              <button onclick="eliminarArchivoInforme(${i})" style="background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-size:14px">✕</button>
+            </div>`).join('')}
+        </div>` : ''}
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:2px dashed var(--border);border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text-muted)">
+        <i class="ti ti-paperclip" style="font-size:18px"></i> Adjuntar archivo (PDF, Word, imagen)
+        <input type="file" id="informe-archivo" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple onchange="subirArchivoInforme(this)" style="display:none">
+      </label>
+      <div id="informe-progress" style="display:none;margin-top:8px;font-size:12px;color:var(--text-muted);text-align:center"></div>
+    </div>` : ''}
+
+    ${['inst_prog','inst_obs','inst_ok'].includes(p.estado) ? `
+    <div class="detail-section">
+      <div class="detail-section-title">📷 Fotos de instalación</div>
+      <div id="fotos-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+        ${(p.fotos||[]).length ? (p.fotos||[]).map((f,i)=>`
+          <div style="position:relative">
+            <img src="${f.url}" onclick="verFoto('${f.url}')" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border)">
+            <button onclick="eliminarFoto(${i})" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;line-height:1">✕</button>
+          </div>`).join('') : '<div style="font-size:13px;color:var(--text-muted);grid-column:span 3;padding:8px 0">Sin fotos todavía.</div>'}
+      </div>
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:2px dashed var(--border);border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text-muted)">
+        <i class="ti ti-camera" style="font-size:18px"></i> Agregar fotos
+        <input type="file" id="foto-input" accept="image/*" multiple onchange="subirFotos(this)" style="display:none">
+      </label>
+      <div id="foto-progress" style="display:none;margin-top:8px;font-size:12px;color:var(--text-muted);text-align:center"></div>
+    </div>` : ''}
+
+    <div class="detail-section">
+      <div class="detail-section-title">Observaciones</div>
+      <div id="obs-list">${renderObs(p.obs||[])}</div>
+      <div class="obs-input-area">
+        <textarea id="obs-input" placeholder="Escribir una observación..."></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div>
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Responsables</label>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg)">
+              ${['CARLOS','DANIEL','FERNANDO','ERNESTO','LEO','FLOR','ALEX'].map(u=>`
+                <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer">
+                  <input type="checkbox" name="obs-resp" value="${u}" style="cursor:pointer"> ${u}
+                </label>`).join('')}
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px">Fecha límite</label>
+            <input type="date" id="obs-vencimiento" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);outline:none">
+          </div>
+        </div>
+        <div class="obs-footer" style="margin-top:8px"><button class="btn-primary" onclick="addObs()">Agregar</button></div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">Historial de cambios</div>
+      <div id="historial-list">${renderHistorial(p.historial||[])}</div>
+    </div>
+  `;
+}
+
+function renderObs(obs) {
+  if (!obs.length) return '<div class="empty" style="padding:16px 0">Sin observaciones aún.</div>';
+  return [...obs].reverse().map((o, ri) => {
+    const i = obs.length - 1 - ri;
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    const venc = o.vencimiento ? new Date(o.vencimiento + 'T00:00:00') : null;
+    const vencida = venc && venc < hoy && o.estado !== 'resuelta';
+    const proximaVencer = venc && !vencida && Math.ceil((venc-hoy)/(1000*60*60*24)) <= 3 && o.estado !== 'resuelta';
+    const resuelta = o.estado === 'resuelta';
+    const bgColor = resuelta ? '#F0FDF4' : vencida ? '#FEF2F2' : proximaVencer ? '#FFFBEB' : 'transparent';
+    const perfil = Object.values(PERFILES).find(p=>p.nombre===o.usuario);
+    return `
+    <div style="padding:10px;margin-bottom:8px;border-radius:var(--radius);background:${bgColor};border:1px solid ${resuelta?'#BBF7D0':vencida?'#FECACA':proximaVencer?'#FDE68A':'var(--border)'}">
+      <div class="obs-meta">
+        <div class="avatar ${perfil?.cls||'av-admin'}" style="width:24px;height:24px;font-size:9px">${(o.usuario||'?').slice(0,2)}</div>
+        <div style="flex:1">
+          <span class="obs-user">${o.usuario||'?'}</span>
+          <span class="obs-role"> · ${o.rol||''}</span>
+          ${o.responsable && (Array.isArray(o.responsable)?o.responsable.length:o.responsable) ? `<span style="font-size:11px;color:#2563EB;margin-left:6px">→ ${Array.isArray(o.responsable)?o.responsable.join(', '):o.responsable}</span>` : ''}
+        </div>
+        <span class="obs-time">${o.tiempo||''}</span>
+      </div>
+      <div class="obs-text" style="${resuelta?'text-decoration:line-through;color:var(--text-muted)':''}">${o.texto}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${o.vencimiento ? `<span style="font-size:11px;font-weight:500;color:${vencida?'#DC2626':proximaVencer?'#D97706':'var(--text-muted)'}"><i class="ti ti-calendar" style="font-size:12px;vertical-align:-1px"></i> ${new Date(o.vencimiento+'T00:00:00').toLocaleDateString('es-AR')}${vencida?' ⚠️ VENCIDA':proximaVencer?' ⚡ PRÓXIMA':''}</span>` : ''}
+          <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${resuelta?'#D1FAE5':'#FEF3C7'};color:${resuelta?'#065F46':'#92400E'}">${resuelta?'✓ Resuelta':'● Pendiente'}</span>
+        </div>
+      ${!resuelta && o.usuario === currentUser?.nombre ? `
+        <div id="edit-obs-${i}" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+          <textarea id="edit-obs-texto-${i}" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);resize:none;height:60px;outline:none;margin-bottom:6px">${o.texto}</textarea>
+          <div style="display:flex;gap:6px">
+            <button onclick="document.getElementById('edit-obs-${i}').style.display='none'" style="flex:1;font-size:12px;padding:5px;border:1px solid var(--border);background:transparent;border-radius:var(--radius);cursor:pointer;font-family:var(--font)">Cancelar</button>
+            <button onclick="editarObs(${i})" style="flex:2;font-size:12px;padding:5px;border:none;background:var(--accent);color:#fff;border-radius:var(--radius);cursor:pointer;font-family:var(--font)">Guardar cambio</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button onclick="document.getElementById('edit-obs-${i}').style.display='block';document.getElementById('edit-obs-btn-${i}').style.display='none'" id="edit-obs-btn-${i}" style="font-size:11px;padding:3px 10px;border:1px solid var(--border);background:transparent;color:var(--text-muted);border-radius:var(--radius);cursor:pointer;font-family:var(--font)">✏️ Editar</button>` : ''}
+      ${!resuelta ? `
+        <div id="resolver-form-${i}" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+          <textarea id="resolver-comentario-${i}" placeholder="Comentario de cierre (obligatorio)..." style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:var(--font);background:var(--bg);color:var(--text);resize:none;height:60px;outline:none;margin-bottom:8px"></textarea>
+          <div style="display:flex;gap:8px">
+            <button onclick="document.getElementById('resolver-form-${i}').style.display='none'" style="flex:1;font-size:12px;padding:6px;border:1px solid var(--border);background:transparent;border-radius:var(--radius);cursor:pointer;font-family:var(--font)">Cancelar</button>
+            <button onclick="resolverObs(${i})" style="flex:2;font-size:12px;padding:6px;border:none;background:#065F46;color:#fff;border-radius:var(--radius);cursor:pointer;font-family:var(--font)">✓ Confirmar</button>
+          </div>
+        </div>
+        <button onclick="document.getElementById('resolver-form-${i}').style.display='block';this.style.display='none'" style="font-size:11px;padding:3px 10px;border:1px solid #BBF7D0;background:#F0FDF4;color:#065F46;border-radius:var(--radius);cursor:pointer;font-family:var(--font)">✓ Marcar resuelta</button>
+        ${o.usuario === currentUser?.nombre ? `</div>` : ''}` : 
+        `<div style="font-size:11px;color:#065F46;margin-top:4px"><i class="ti ti-check"></i> Resuelta por ${o.resueltaPor||'?'} el ${o.resueltaEl||''}${o.comentarioCierre?` — "${o.comentarioCierre}"`:''}</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.updateSlider = function(field, val) {
+  document.getElementById('lbl-'+field).textContent = val+'%';
+  document.getElementById('bar-'+field).style.width = val+'%';
+};
+
+// FUNCIÓN AUXILIAR: registrar cambio en historial
+async function registrarCambio(descripcion) {
+  const now = new Date();
+  const tiempo = now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' — '+now.toLocaleDateString('es-AR');
+  const cambio = { usuario: currentUser.nombre, rol: currentUser.rol, descripcion, tiempo };
+  const historial = [...(currentProj.historial||[]), cambio];
+  await updateDoc(doc(db,'proyectos',currentProj.id),{historial});
+  currentProj.historial = historial;
+  // Actualizar historial en pantalla si está visible
+  const el = document.getElementById('historial-list');
+  if (el) el.innerHTML = renderHistorial(historial);
+}
+
+function renderHistorial(historial) {
+  if (!historial || !historial.length) return '<div class="empty" style="padding:12px 0;font-size:13px">Sin cambios registrados.</div>';
+  return [...historial].reverse().map(h => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start">
+      <div class="avatar ${Object.values(PERFILES).find(p=>p.nombre===h.usuario)?.cls||'av-admin'}" style="width:24px;height:24px;font-size:9px;flex-shrink:0">${(h.usuario||'?').slice(0,2)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px"><strong>${h.usuario}</strong> <span style="color:var(--text-muted);font-weight:400">· ${h.rol}</span></div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:2px">${h.descripcion}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${h.tiempo}</div>
+      </div>
+    </div>
+  `).join('');
+}
+window.renderHistorial = renderHistorial;
+
+window.saveAvances = async function() {
+  const prod = Number(document.getElementById('sl-prod').value);
+  const fact = Number(document.getElementById('sl-fact').value);
+  const cobro = Number(document.getElementById('sl-cobro').value);
+  await updateDoc(doc(db,'proyectos',currentProj.id),{prod,fact,cobro});
+  await registrarCambio(`Actualizó avances — Producción: ${prod}%, Facturación: ${fact}%, Cobro: ${cobro}%`);
+  showToast('Avances guardados ✓');
+};
+
+// ESTUDIOS — lista base + cargada desde Firebase
+const ESTUDIOS_BASE = ['LAR','SCHINOCA','CAFISI','DDM','SASKY','DADAMO','NATALIA BZ','MICO','LUIS GONZALEZ'];
+window.ESTUDIOS_LIST = [...ESTUDIOS_BASE];
+
+async function cargarEstudios() {
+  try {
+    const snap = await getDocs(collection(db,'config'));
+    const doc2 = snap.docs.find(d=>d.id==='estudios');
+    if (doc2) {
+      const extra = doc2.data().lista || [];
+      window.ESTUDIOS_LIST = [...new Set([...ESTUDIOS_BASE, ...extra])].sort();
+    }
+  } catch(e) { console.log('Sin config estudios'); }
+  actualizarSelectEstudios();
+}
+
+function actualizarSelectEstudios() {
+  // Filtro dashboard
+  const sel = document.getElementById('filtro-estudio');
+  if (sel) {
+    const val = sel.value;
+    sel.innerHTML = '<option value="todos">Todos</option>' +
+      window.ESTUDIOS_LIST.map(e=>`<option value="${e}">${e}</option>`).join('');
+    sel.value = val;
+  }
+}
+
+window.agregarNuevoEstudio = async function() {
+  const inp = document.getElementById('inp-nuevo-estudio');
+  const nombre = inp.value.trim().toUpperCase();
+  if (!nombre) { showToast('Escribí el nombre del estudio'); return; }
+  if (window.ESTUDIOS_LIST.includes(nombre)) { showToast('Ya existe ese estudio'); inp.value=''; return; }
+  window.ESTUDIOS_LIST = [...new Set([...window.ESTUDIOS_LIST, nombre])].sort();
+  // Guardar en Firebase
+  const extra = window.ESTUDIOS_LIST.filter(e => !ESTUDIOS_BASE.includes(e));
+  try {
+    const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    await setDoc(doc(db,'config','estudios'),{lista:extra});
+  } catch(e) { console.log('Error guardando estudios'); }
+  // Asignar al proyecto actual
+  await updateDoc(doc(db,'proyectos',currentProj.id),{estudio:nombre});
+  await registrarCambio(`Asignó estudio: ${nombre} (nuevo)`);
+  currentProj.estudio = nombre;
+  inp.value = '';
+  actualizarSelectEstudios();
+  showToast(`Estudio "${nombre}" agregado ✓`);
+  renderDetail();
+};
+
+window.saveEstudio = async function(val) {
+  await updateDoc(doc(db,'proyectos',currentProj.id),{estudio:val});
+  await registrarCambio(`Asignó estudio: ${val||'Sin asignar'}`);
+  currentProj.estudio = val;
+  showToast('Estudio guardado ✓');
+};
+
+window.filterFabSelect = function(el) {
+  currentFabFiltro = el.value;
+  renderList();
+};
+
+window.filterEstudioSelect = function(el) {
+  currentEstudio = el.value;
+  renderList();
+};
+
+window.saveVendedor = async function(val) {
+  await updateDoc(doc(db,'proyectos',currentProj.id),{vendedor:val});
+  await registrarCambio(`Asignó vendedor: ${val||'Sin asignar'}`);
+  currentProj.vendedor = val;
+  showToast('Vendedor guardado ✓');
+};
+
+window.toggleIva = async function() {
+  const nuevo = !currentProj.masIva;
+  const alicuota = currentProj.alicuotaIva || '21';
+  await updateDoc(doc(db,'proyectos',currentProj.id),{masIva:nuevo, alicuotaIva:alicuota});
+  await registrarCambio(`Marcó obra como "${nuevo?'más IVA':'sin IVA'}"`);
+  currentProj.masIva = nuevo;
+  showToast(nuevo ? 'IVA activado ✓' : 'IVA desactivado');
+  renderDetail();
+};
+
+window.saveBaseIva = async function() {
+  const base = Number(document.getElementById('inp-base-iva').value);
+  if (base < 0 || base > 100) { showToast('El porcentaje debe ser entre 0 y 100'); return; }
+  await updateDoc(doc(db,'proyectos',currentProj.id),{baseIva:base});
+  await registrarCambio(`Cambió base imponible IVA a ${base}%`);
+  currentProj.baseIva = base;
+  showToast('Base imponible guardada ✓');
+  renderDetail();
+};
+
+window.saveAlicuota = async function(val) {
+  await updateDoc(doc(db,'proyectos',currentProj.id),{alicuotaIva:val});
+  await registrarCambio(`Cambió alícuota IVA a ${val}%`);
+  currentProj.alicuotaIva = val;
+  showToast(`Alícuota ${val}% guardada ✓`);
+  renderDetail();
+};
+
+window.saveTipo = async function(val) {
+  await updateDoc(doc(db,'proyectos',currentProj.id),{tipo:val});
+  await registrarCambio(`Cambió tipo a "${val||'Sin especificar'}"`);
+  currentProj.tipo = val;
+  showToast('Tipo actualizado ✓');
+};
+
+window.toggleMaterial = async function(key, campo) {
+  const mats = {...(currentProj.materiales||{})};
+  // Si desactivamos "aplica", también desactivamos "comprado"
+  if (campo === 'aplica' && mats[key+'_aplica']) {
+    mats[key+'_aplica'] = false;
+    mats[key+'_comprado'] = false;
+  } else {
+    mats[key+'_'+campo] = !mats[key+'_'+campo];
+  }
+  await updateDoc(doc(db,'proyectos',currentProj.id),{materiales:mats});
+  const matNombre = key.replace(/_/g,' ').toUpperCase();
+  await registrarCambio(`Actualizó materiales — ${matNombre} ${campo}: ${mats[key+'_'+campo]?'SÍ':'NO'}`);
+  currentProj.materiales = mats;
+  showToast('Materiales actualizados ✓');
+  renderDetail();
+};
+
+window.toggleFabricacion = async function(op) {
+  let fabActual = Array.isArray(currentProj.fabAsignada) ? [...currentProj.fabAsignada] : (currentProj.fabAsignada ? [currentProj.fabAsignada] : []);
+  if (fabActual.includes(op)) {
+    fabActual = fabActual.filter(f => f !== op);
+  } else {
+    fabActual.push(op);
+  }
+  await updateDoc(doc(db,'proyectos',currentProj.id),{fabAsignada:fabActual});
+  await registrarCambio(`Cambió fabricación asignada a: ${fabActual.join(', ')||'ninguna'}`);
+  currentProj.fabAsignada = fabActual;
+  showToast('Fabricación actualizada ✓');
+  renderDetail();
+};
+
+window.saveNombre = async function() {
+  const val = document.getElementById('inp-nombre').value.trim();
+  if (!val) { showToast('El nombre no puede estar vacío'); return; }
+  const anterior = currentProj.nombre;
+  await updateDoc(doc(db,'proyectos',currentProj.id),{nombre:val});
+  await registrarCambio(`Cambió nombre de "${anterior}" a "${val}"`);
+  currentProj.nombre = val;
+  showToast('Nombre actualizado ✓');
+};
+
+// INSTALADORES
+const INSTALADORES_BASE = ['JOSE LUIS','RODRIGO','ELIAS','CHARLIE'];
+window.INSTALADORES_LIST = [...INSTALADORES_BASE];
+
+async function cargarInstaladores() {
+  try {
+    const snap = await getDocs(collection(db,'config'));
+    const d = snap.docs.find(d=>d.id==='instaladores');
+    if (d) {
+      const extra = d.data().lista||[];
+      window.INSTALADORES_LIST = [...new Set([...INSTALADORES_BASE,...extra])].sort();
+    }
+  } catch(e) {}
+  renderInstaladoreslista();
+}
+
+function renderInstaladoreslista() {
+  const el = document.getElementById('inst-instaladores-lista');
+  if (!el) return;
+  const seleccionados = window._instSeleccionados || [];
+  el.innerHTML = window.INSTALADORES_LIST.map(inst => `
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:4px 8px;border:1px solid ${seleccionados.includes(inst)?'var(--accent)':'var(--border)'};border-radius:20px;background:${seleccionados.includes(inst)?'var(--accent-light)':'var(--surface)'}">
+      <input type="checkbox" value="${inst}" ${seleccionados.includes(inst)?'checked':''} onchange="toggleInstalador('${inst}')" style="cursor:pointer"> ${inst}
+    </label>`).join('');
+}
+
+window.toggleInstalador = function(inst) {
+  if (!window._instSeleccionados) window._instSeleccionados = [];
+  const idx = window._instSeleccionados.indexOf(inst);
+  if (idx >= 0) window._instSeleccionados.splice(idx,1);
+  else window._instSeleccionados.push(inst);
+  renderInstaladoreslista();
+};
+
+window.agregarInstalador = async function() {
+  const inp = document.getElementById('inst-nuevo-instalador');
+  const nombre = inp.value.trim().toUpperCase();
+  if (!nombre) return;
+  if (window.INSTALADORES_LIST.includes(nombre)) { showToast('Ya existe'); inp.value=''; return; }
+  window.INSTALADORES_LIST = [...new Set([...window.INSTALADORES_LIST, nombre])].sort();
+  const extra = window.INSTALADORES_LIST.filter(i=>!INSTALADORES_BASE.includes(i));
+  try {
+    const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    await setDoc(doc(db,'config','instaladores'),{lista:extra});
+  } catch(e){}
+  if (!window._instSeleccionados) window._instSeleccionados=[];
+  window._instSeleccionados.push(nombre);
+  inp.value='';
+  renderInstaladoreslista();
+  showToast(`Instalador "${nombre}" agregado ✓`);
+};
+
+window.confirmarInstProg = async function() {
+  const fecha = document.getElementById('inst-fecha').value;
+  const horaDesde = document.getElementById('inst-hora-desde').value;
+  const horaHasta = document.getElementById('inst-hora-hasta').value;
+  const instaladores = window._instSeleccionados||[];
+  if (!fecha) { showToast('La fecha es obligatoria'); return; }
+  if (!instaladores.length) { showToast('Seleccioná al menos un instalador'); return; }
+  const etapaAnterior = ETAPA_MAP[currentProj.estado]?.label||currentProj.estado;
+  await updateDoc(doc(db,'proyectos',currentProj.id),{
+    estado:'inst_prog',
+    instalacion: { fecha, horaDesde, horaHasta, instaladores, cargadoPor: currentUser.nombre }
+  });
+  await registrarCambio(`Programó instalación para ${fecha} ${horaDesde?horaDesde+'-'+horaHasta:''} — Instaladores: ${instaladores.join(', ')}`);
+  currentProj.estado = 'inst_prog';
+  currentProj.instalacion = { fecha, horaDesde, horaHasta, instaladores, cargadoPor: currentUser.nombre };
+  document.getElementById('modal-inst-prog').classList.remove('open');
+  showToast('Instalación programada ✓');
+  renderDetail();
+};
+
+window.saveEstado = async function(val) {
+  if (val === 'cancelado') {
+    document.getElementById('cancel-motivo').value='';
+    document.getElementById('cancel-detalle').value='';
+    document.getElementById('modal-cancelacion').classList.add('open');
+    return;
+  }
+  if (val === 'inst_prog') {
+    window._instSeleccionados = currentProj.instalacion?.instaladores||[];
+    document.getElementById('inst-fecha').value = currentProj.instalacion?.fecha||'';
+    document.getElementById('inst-hora-desde').value = currentProj.instalacion?.horaDesde||'';
+    document.getElementById('inst-hora-hasta').value = currentProj.instalacion?.horaHasta||'';
+    renderInstaladoreslista();
+    document.getElementById('modal-inst-prog').classList.add('open');
+    return;
+  }
+  const etapaAnterior = ETAPA_MAP[currentProj.estado]?.label||currentProj.estado;
+  const etapaNueva = ETAPA_MAP[val]?.label||val;
+  await updateDoc(doc(db,'proyectos',currentProj.id),{estado:val});
+  await registrarCambio(`Cambió etapa de "${etapaAnterior}" a "${etapaNueva}"`);
+  currentProj.estado = val;
+  showToast('Etapa actualizada ✓');
+  renderDetail();
+};
+
+window.guardarInforme = async function() {
+  const texto = document.getElementById('informe-texto')?.value.trim();
+  const informe = {...(currentProj.informe||{}), texto, actualizadoPor: currentUser.nombre, actualizadoEl: new Date().toLocaleDateString('es-AR')};
+  await updateDoc(doc(db,'proyectos',currentProj.id),{informe});
+  await registrarCambio('Actualizó informe de instalación');
+  currentProj.informe = informe;
+  showToast('Informe guardado ✓');
+};
+
+window.subirArchivoInforme = async function(input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  const progress = document.getElementById('informe-progress');
+  progress.style.display='block';
+  const archivos = [...(currentProj.informe?.archivos||[])];
+  for (let i=0; i<files.length; i++) {
+    progress.textContent = `Subiendo ${i+1} de ${files.length}...`;
+    const file = files[i];
+    const storageRef = ref(storage,`proyectos/${currentProj.id}/informe/${Date.now()}_${file.name}`);
+    await uploadBytes(storageRef, file);
+    const url = await getDownloadURL(storageRef);
+    archivos.push({url, nombre:file.name, subidoPor:currentUser.nombre});
+  }
+  const informe = {...(currentProj.informe||{}), archivos};
+  await updateDoc(doc(db,'proyectos',currentProj.id),{informe});
+  await registrarCambio(`Adjuntó ${files.length} archivo${files.length>1?'s':''} al informe`);
+  currentProj.informe = informe;
+  progress.style.display='none';
+  input.value='';
+  showToast('Archivo adjuntado ✓');
+  renderDetail();
+};
+
+window.eliminarArchivoInforme = async function(idx) {
+  if (!confirm('¿Eliminar este archivo?')) return;
+  const archivos = [...(currentProj.informe?.archivos||[])];
+  archivos.splice(idx,1);
+  const informe = {...currentProj.informe, archivos};
+  await updateDoc(doc(db,'proyectos',currentProj.id),{informe});
+  currentProj.informe = informe;
+  showToast('Archivo eliminado ✓');
+  renderDetail();
+};
+
+window.verFoto = function(url) {
+  const modal = document.getElementById('modal-foto');
+  document.getElementById('foto-grande').src = url;
+  modal.style.display = 'flex';
+};
+
+window.subirFotos = async function(input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  const progress = document.getElementById('foto-progress');
+  progress.style.display = 'block';
+  progress.textContent = `Subiendo 0 de ${files.length}...`;
+  const fotos = [...(currentProj.fotos||[])];
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    progress.textContent = `Subiendo ${i+1} de ${files.length}...`;
+    const storageRef = ref(storage, `proyectos/${currentProj.id}/${Date.now()}_${file.name}`);
+    await uploadBytes(storageRef, file);
+    const url = await getDownloadURL(storageRef);
+    fotos.push({ url, nombre: file.name, subidaPor: currentUser.nombre, fecha: new Date().toLocaleDateString('es-AR') });
+  }
+  await updateDoc(doc(db,'proyectos',currentProj.id),{fotos});
+  await registrarCambio(`Agregó ${files.length} foto${files.length>1?'s':''} de instalación`);
+  currentProj.fotos = fotos;
+  progress.style.display = 'none';
+  input.value = '';
+  showToast(`${files.length} foto${files.length>1?'s':''} subida${files.length>1?'s':''} ✓`);
+  actualizarGrillFotos(fotos);
+};
+
+window.eliminarFoto = async function(idx) {
+  if (!confirm('¿Eliminar esta foto?')) return;
+  const fotos = [...(currentProj.fotos||[])];
+  fotos.splice(idx, 1);
+  await updateDoc(doc(db,'proyectos',currentProj.id),{fotos});
+  currentProj.fotos = fotos;
+  showToast('Foto eliminada ✓');
+  actualizarGrillFotos(fotos);
+};
+
+function actualizarGrillFotos(fotos) {
+  const grid = document.getElementById('fotos-grid');
+  if (!grid) return;
+  grid.innerHTML = fotos.length ? fotos.map((f,i)=>`
+    <div style="position:relative">
+      <img src="${f.url}" onclick="verFoto('${f.url}')" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border)">
+      <button onclick="eliminarFoto(${i})" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;line-height:1">✕</button>
+    </div>`).join('') : '<div style="font-size:13px;color:var(--text-muted);grid-column:span 3;padding:8px 0">Sin fotos todavía.</div>';
+}
+
+window.confirmarCancelacion = async function() {
+  const motivo = document.getElementById('cancel-motivo').value;
+  const detalle = document.getElementById('cancel-detalle').value.trim();
+  if (!motivo) { showToast('Seleccioná un motivo'); return; }
+  if (!detalle) { showToast('El detalle del motivo es obligatorio'); return; }
+  const etapaAnterior = ETAPA_MAP[currentProj.estado]?.label || currentProj.estado;
+  await updateDoc(doc(db,'proyectos',currentProj.id),{
+    estado: 'cancelado',
+    cancelacion: { motivo, detalle, usuario: currentUser.nombre, fecha: new Date().toLocaleDateString('es-AR') }
+  });
+  await registrarCambio(`Canceló el proyecto — Motivo: ${motivo} — Detalle: ${detalle}`);
+  currentProj.estado = 'cancelado';
+  currentProj.cancelacion = { motivo, detalle, usuario: currentUser.nombre, fecha: new Date().toLocaleDateString('es-AR') };
+  document.getElementById('modal-cancelacion').classList.remove('open');
+  showToast('Proyecto cancelado');
+  renderDetail();
+};
+
+function renderPagos(pagos) {
+  if (!pagos.length) return '<div style="font-size:13px;color:var(--text-muted);padding:8px 0">Sin pagos registrados.</div>';
+  return pagos.map((pg, i) => {
+    const esUSD = pg.moneda === 'USD';
+    const montoDisplay = esUSD
+      ? `U$S ${Number(pg.monto||0).toLocaleString('es-AR')} <span style="font-size:11px;color:var(--text-muted);font-weight:400">(≈ $${(Number(pg.monto)*Number(pg.cotizacion||1)).toLocaleString('es-AR')})</span>`
+      : `$${Number(pg.monto||0).toLocaleString('es-AR')}`;
+    return `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);gap:8px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500">${pg.descripcion||'Pago'}</div>
+        <div style="font-size:11px;color:var(--text-muted)">${pg.fecha||''} · ${pg.usuario||''}</div>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:#065F46;flex-shrink:0;text-align:right">${montoDisplay}</div>
+      <button onclick="eliminarPago(${i})" style="background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:2px 6px">✕</button>
+    </div>`;
+  }).join('');
+}
+
+window.toggleCotizacionPago = function() {
+  const moneda = document.getElementById('pago-moneda').value;
+  document.getElementById('pago-cotiz-wrap').style.display = moneda === 'USD' ? 'block' : 'none';
+};
+
+window.agregarPago = async function() {
+  const monto = Number(document.getElementById('pago-monto').value);
+  const moneda = document.getElementById('pago-moneda').value;
+  const cotizacion = moneda === 'USD' ? Number(document.getElementById('pago-cotizacion').value) : null;
+  const fecha = document.getElementById('pago-fecha').value;
+  const desc = document.getElementById('pago-desc').value.trim();
+  if (!monto || !fecha) { showToast('Completá monto y fecha'); return; }
+  if (moneda === 'USD' && !cotizacion) { showToast('Ingresá la cotización del dólar'); return; }
+  const montoPesos = moneda === 'USD' ? monto * cotizacion : monto;
+  const pago = { monto, moneda, cotizacion, montoPesos, fecha, descripcion: desc||'Pago', usuario: currentUser.nombre, rol: currentUser.rol };
+  const pagos = [...(currentProj.pagos||[]), pago];
+  await updateDoc(doc(db,'proyectos',currentProj.id),{pagos});
+  const montoStr = moneda === 'USD' ? `U$S${monto.toLocaleString('es-AR')} (cotiz. $${cotizacion})` : `$${monto.toLocaleString('es-AR')}`;
+  await registrarCambio(`Registró pago de ${montoStr} — ${desc||'Pago'} (${fecha})`);
+  currentProj.pagos = pagos;
+  document.getElementById('pago-monto').value='';
+  document.getElementById('pago-fecha').value='';
+  document.getElementById('pago-desc').value='';
+  document.getElementById('pago-moneda').value='ARS';
+  document.getElementById('pago-cotiz-wrap').style.display='none';
+  actualizarResumenPagos(pagos);
+  document.getElementById('pagos-list').innerHTML = renderPagos(pagos);
+  showToast('Pago registrado ✓');
+};
+
+window.eliminarPago = async function(idx) {
+  if (!confirm('¿Eliminar este pago?')) return;
+  const pagos = [...(currentProj.pagos||[])];
+  const eliminado = pagos.splice(idx, 1)[0];
+  await updateDoc(doc(db,'proyectos',currentProj.id),{pagos});
+  await registrarCambio(`Eliminó pago de $${Number(eliminado.monto).toLocaleString('es-AR')} — ${eliminado.descripcion||'Pago'}`);
+  currentProj.pagos = pagos;
+  actualizarResumenPagos(pagos);
+  document.getElementById('pagos-list').innerHTML = renderPagos(pagos);
+  showToast('Pago eliminado ✓');
+};
+
+function calcTotalConIva(p) {
+  const montoBase = Number(p.monto||0);
+  const totalAdic = calcTotalAdicionales(p.adicionales||[]);
+  const subtotal = montoBase + totalAdic;
+  const ivaBase = p.masIva ? subtotal * Number(p.baseIva||100) / 100 * Number(p.alicuotaIva||21) / 100 : 0;
+  return subtotal + ivaBase;
+}
+window.calcTotalConIva = calcTotalConIva;
+
+function actualizarResumenPagos(pagos) {
+  const cobrado = pagos.reduce((a,x) => a + Number(x.montoPesos || x.monto || 0), 0);
+  const total = calcTotalConIva(currentProj);
+  const saldo = total - cobrado;
+  const elCob = document.getElementById('resumen-cobrado');
+  const elSal = document.getElementById('resumen-saldo');
+  if (elCob) elCob.textContent = '$' + cobrado.toLocaleString('es-AR');
+  if (elSal) elSal.textContent = '$' + saldo.toLocaleString('es-AR');
+}
+
+function calcTotalAdicionales(adicionales) {
+  return adicionales.reduce((a, x) => {
+    const base = Number(x.monto||0) * Number(x.baseIva||100) / 100;
+    const iva = x.masIva ? base * Number(x.alicuotaIva||21) / 100 : 0;
+    return a + Number(x.monto||0) + iva;
+  }, 0);
+}
+
+function calcMontoAdicSinIva(adicionales) {
+  return adicionales.reduce((a, x) => a + Number(x.monto||0), 0);
+}
+
+function calcIvaAdicionales(adicionales) {
+  return adicionales.reduce((a, x) => {
+    const base = Number(x.monto||0) * Number(x.baseIva||100) / 100;
+    const iva = x.masIva ? base * Number(x.alicuotaIva||21) / 100 : 0;
+    return a + iva;
+  }, 0);
+}
+
+function renderAdicionales(adicionales) {
+  if (!adicionales.length) return '<div style="font-size:13px;color:var(--text-muted);padding:4px 0">Sin adicionales.</div>';
+  return adicionales.map((a, i) => {
+    const base = Number(a.monto||0) * Number(a.baseIva||100) / 100;
+    const ivaVal = a.masIva ? base * Number(a.alicuotaIva||21) / 100 : 0;
+    const total = Number(a.monto||0) + ivaVal;
+    return `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500">${a.descripcion||'Adicional'}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${a.usuario||''}${a.masIva?` · IVA ${a.alicuotaIva||21}% s/${a.baseIva||100}%`:''}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:13px;font-weight:600;color:#4338CA">$${Number(a.monto||0).toLocaleString('es-AR')}</div>
+          ${a.masIva?`<div style="font-size:11px;color:var(--text-muted)">+IVA $${ivaVal.toLocaleString('es-AR')} = $${total.toLocaleString('es-AR')}</div>`:''}
+        </div>
+        <button onclick="eliminarAdicional(${i})" style="background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:2px 6px">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.toggleAdicIva = function() {
+  const checked = document.getElementById('adic-iva').checked;
+  document.getElementById('adic-iva-opciones').style.display = checked ? 'flex' : 'none';
+};
+
+window.agregarAdicional = async function() {
+  const monto = Number(document.getElementById('adic-monto').value);
+  const desc = document.getElementById('adic-desc').value.trim();
+  if (!monto) { showToast('Ingresá un monto'); return; }
+  const masIva = document.getElementById('adic-iva').checked;
+  const alicuotaIva = masIva ? (document.querySelector('input[name="adic-alicuota"]:checked')?.value || '21') : null;
+  const baseIva = masIva ? Number(document.getElementById('adic-base').value||100) : null;
+  const adicional = { monto, descripcion: desc||'Adicional', usuario: currentUser.nombre, masIva, alicuotaIva, baseIva };
+  const adicionales = [...(currentProj.adicionales||[]), adicional];
+  await updateDoc(doc(db,'proyectos',currentProj.id),{adicionales});
+  const ivaStr = masIva ? ` (+ IVA ${alicuotaIva}% s/${baseIva}%)` : '';
+  await registrarCambio(`Agregó adicional: ${desc||'Adicional'} por $${monto.toLocaleString('es-AR')}${ivaStr}`);
+  currentProj.adicionales = adicionales;
+  document.getElementById('adic-monto').value='';
+  document.getElementById('adic-desc').value='';
+  document.getElementById('adic-iva').checked=false;
+  document.getElementById('adic-iva-opciones').style.display='none';
+  document.getElementById('adicionales-list').innerHTML = renderAdicionales(adicionales);
+  actualizarTotalAdicionales(adicionales);
+  showToast('Adicional agregado ✓');
+};
+
+window.eliminarAdicional = async function(idx) {
+  if (!confirm('¿Eliminar este adicional?')) return;
+  const adicionales = [...(currentProj.adicionales||[])];
+  const eliminado = adicionales.splice(idx, 1)[0];
+  await updateDoc(doc(db,'proyectos',currentProj.id),{adicionales});
+  await registrarCambio(`Eliminó adicional: ${eliminado.descripcion||'Adicional'} por $${Number(eliminado.monto).toLocaleString('es-AR')}`);
+  currentProj.adicionales = adicionales;
+  document.getElementById('adicionales-list').innerHTML = renderAdicionales(adicionales);
+  actualizarTotalAdicionales(adicionales);
+  showToast('Adicional eliminado ✓');
+};
+
+function actualizarTotalAdicionales(adicionales) {
+  const total = calcTotalAdicionales(adicionales);
+  const el = document.getElementById('total-con-adicionales');
+  if (el) el.textContent = '$' + total.toLocaleString('es-AR');
+}
+
+window.saveValorUSD = async function() {
+  const valorUSD = Number(document.getElementById('inp-usd').value);
+  const cotizacionUSD = Number(document.getElementById('inp-cotizacion').value);
+  await updateDoc(doc(db,'proyectos',currentProj.id),{valorUSD, cotizacionUSD});
+  await registrarCambio(`Registró valor en USD: U$S${valorUSD.toLocaleString('es-AR')} a cotización $${cotizacionUSD.toLocaleString('es-AR')}`);
+  currentProj.valorUSD = valorUSD;
+  currentProj.cotizacionUSD = cotizacionUSD;
+  showToast('Valor USD guardado ✓');
+  renderDetail();
+};
+
+window.toggleFinanzas = function() {
+  const body = document.getElementById('finanzas-body');
+  const chevron = document.getElementById('finanzas-chevron');
+  const open = body.style.display === 'none' || body.style.display === '';
+  body.style.display = open ? 'block' : 'none';
+  chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+};
+
+window.saveMonto = async function() {
+  const val = Number(document.getElementById('inp-monto').value);
+  const anterior = Number(currentProj.monto||0);
+  await updateDoc(doc(db,'proyectos',currentProj.id),{monto:val});
+  await registrarCambio(`Cambió monto de $${anterior.toLocaleString('es-AR')} a $${val.toLocaleString('es-AR')}`);
+  currentProj.monto = val;
+  showToast('Monto actualizado ✓');
+};
+
+window.saveEntrega = async function() {
+  const val = document.getElementById('inp-entrega').value;
+  const anterior = currentProj.entrega || 'sin fecha';
+  await updateDoc(doc(db,'proyectos',currentProj.id),{entrega:val});
+  await registrarCambio(`Cambió fecha de entrega de "${anterior}" a "${val||'sin fecha'}"`);
+  currentProj.entrega = val;
+  showToast('Fecha guardada ✓');
+  renderDetail();
+};
+
+window.deleteProject = async function() {
+  if (currentUser.nombre !== 'FERNANDO') return;
+  if (!confirm(`¿Eliminar definitivamente "${currentProj.nombre}"? Esta acción no se puede deshacer.`)) return;
+  await deleteDoc(doc(db,'proyectos',currentProj.id));
+  showToast('Proyecto eliminado');
+  goBack();
+};
+
+window.addObs = async function() {
+  const input = document.getElementById('obs-input');
+  const txt = input.value.trim();
+  if (!txt) return;
+  const responsables = Array.from(document.querySelectorAll('input[name="obs-resp"]:checked')).map(cb=>cb.value);
+  const vencimiento = document.getElementById('obs-vencimiento').value;
+  const now = new Date();
+  const tiempo = now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' — '+now.toLocaleDateString('es-AR');
+  const obs = [...(currentProj.obs||[]),{
+    usuario: currentUser.nombre, rol: currentUser.rol,
+    texto: txt, tiempo, responsable: responsables, vencimiento, estado: 'pendiente'
+  }];
+  await updateDoc(doc(db,'proyectos',currentProj.id),{obs});
+  input.value='';
+  document.querySelectorAll('input[name="obs-resp"]').forEach(cb=>cb.checked=false);
+  document.getElementById('obs-vencimiento').value='';
+  showToast('Observación agregada ✓');
+  currentProj.obs = obs;
+  document.getElementById('obs-list').innerHTML = renderObs(obs);
+};
+
+window.editarObs = async function(idx) {
+  const texto = document.getElementById(`edit-obs-texto-${idx}`)?.value.trim();
+  if (!texto) { showToast('El texto no puede estar vacío'); return; }
+  const obs = [...(currentProj.obs||[])];
+  if (obs[idx].usuario !== currentUser.nombre) { showToast('Solo podés editar tus propias observaciones'); return; }
+  obs[idx] = {...obs[idx], texto, editadoEl: new Date().toLocaleDateString('es-AR')};
+  await updateDoc(doc(db,'proyectos',currentProj.id),{obs});
+  currentProj.obs = obs;
+  document.getElementById('obs-list').innerHTML = renderObs(obs);
+  showToast('Observación editada ✓');
+};
+
+window.resolverObs = async function(idx) {
+  const comentario = document.getElementById(`resolver-comentario-${idx}`)?.value.trim();
+  if (!comentario) { showToast('El comentario de cierre es obligatorio'); return; }
+  const obs = [...(currentProj.obs||[])];
+  obs[idx] = {...obs[idx], estado:'resuelta', resueltaPor: currentUser.nombre, resueltaEl: new Date().toLocaleDateString('es-AR'), comentarioCierre: comentario};
+  await updateDoc(doc(db,'proyectos',currentProj.id),{obs});
+  await registrarCambio(`Resolvió observación: "${obs[idx].texto.slice(0,50)}" — Cierre: "${comentario}"`);
+  currentProj.obs = obs;
+  document.getElementById('obs-list').innerHTML = renderObs(obs);
+  showToast('Observación resuelta ✓');
+};
+
+window.saveProject = async function() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const cliente = document.getElementById('f-cliente').value.trim();
+  const monto = document.getElementById('f-monto').value;
+  const entrega = document.getElementById('f-entrega').value;
+  const estado = document.getElementById('f-estado').value;
+  const tipo = document.getElementById('f-tipo').value;
+  const vendedor = document.getElementById('f-vendedor').value;
+  if (!nombre || !cliente) { showToast('Completá nombre y cliente'); return; }
+  const numero = await generarNumero();
+  await addDoc(collection(db,'proyectos'),{
+    numero, nombre, cliente, monto:monto||0, estado, entrega:entrega||'', tipo:tipo||'', vendedor:vendedor||'',
+    prod:0, fact:0, cobro:0, obs:[], historial:[],
+    materiales:{}, fabAsignada:[], adicionales:[], pagos:[],
+    masIva:false, alicuotaIva:'21',
+    creadoPor:currentUser.nombre,
+    createdAt:serverTimestamp()
+  });
+  closeModal();
+  showToast(`Proyecto ${numero} creado ✓`);
+  document.getElementById('f-nombre').value='';
+  document.getElementById('f-cliente').value='';
+  document.getElementById('f-monto').value='';
+  document.getElementById('f-entrega').value='';
+  document.getElementById('f-tipo').value='';
+  document.getElementById('f-vendedor').value='';
+};
+
+window.exportarExcel = async function() {
+  const desde = document.getElementById('rep-desde')?.value;
+  const hasta = document.getElementById('rep-hasta')?.value;
+  const tipo = document.getElementById('rep-tipo')?.value || 'todos';
+  const fabFiltro = document.getElementById('rep-fab')?.value ?? 'todos';
+  const materialesFiltro = document.getElementById('rep-materiales')?.value || 'todos';
+
+  let list = [...allProjects];
+  if (tipo !== 'todos') list = list.filter(p => p.tipo === tipo);
+  if (fabFiltro !== 'todos') list = list.filter(p => { const fab = Array.isArray(p.fabAsignada) ? p.fabAsignada : (p.fabAsignada ? [p.fabAsignada] : []); return fabFiltro === '' ? fab.length === 0 : fab.includes(fabFiltro); });
+  if (materialesFiltro === 'si') list = list.filter(p => p.materiales === true);
+  if (materialesFiltro === 'no') list = list.filter(p => !p.materiales);
+  if (desde) list = list.filter(p => !p.entrega || p.entrega >= desde);
+  if (hasta) list = list.filter(p => !p.entrega || p.entrega <= hasta);
+
+  if (!list.length) { showToast('No hay proyectos para exportar'); return; }
+  if (!window.XLSX) {
+    await new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload=res; s.onerror=rej;
+      document.head.appendChild(s);
+    });
+  }
+  const ETAPA_LABELS = {};
+  ETAPAS.forEach(e=>ETAPA_LABELS[e.id]=e.label);
+  const proyectosData = [['Número','Proyecto','Cliente','Vendedor','Tipo','Etapa','Entrega Programada','Materiales','Fab. Asignada','Más IVA','Alícuota IVA','Producción %','Facturación %','Cobro %','Monto Total','Creado por']];
+  list.forEach(p=>{
+    const fabStr = Array.isArray(p.fabAsignada) ? p.fabAsignada.join(', ') : (p.fabAsignada||'');
+    proyectosData.push([p.numero||'',p.nombre||'',p.cliente||'',p.vendedor||'',p.tipo||'',ETAPA_LABELS[p.estado]||p.estado||'',p.entrega||'',p.materiales?'SÍ':'NO',fabStr,p.masIva?'SÍ':'NO',p.masIva?(p.alicuotaIva||'21')+'%':'',p.prod||0,p.fact||0,p.cobro||0,p.monto?Number(p.monto):0,p.creadoPor||'']);
+  });
+  const obsData = [['Número','Proyecto','Cliente','Usuario','Rol','Fecha/Hora','Observación']];
+  list.forEach(p=>{
+    (p.obs||[]).forEach(o=>{
+      obsData.push([p.numero||'',p.nombre||'',p.cliente||'',o.usuario||'',o.rol||'',o.tiempo||'',o.texto||'']);
+    });
+  });
+  const wb = window.XLSX.utils.book_new();
+  const ws1 = window.XLSX.utils.aoa_to_sheet(proyectosData);
+  const ws2 = window.XLSX.utils.aoa_to_sheet(obsData);
+  ws1['!cols']=[{wch:14},{wch:35},{wch:25},{wch:22},{wch:40},{wch:16},{wch:12},{wch:14},{wch:14},{wch:14},{wch:12},{wch:16},{wch:14}];
+  ws2['!cols']=[{wch:14},{wch:35},{wch:25},{wch:12},{wch:16},{wch:20},{wch:60}];
+  window.XLSX.utils.book_append_sheet(wb,ws1,'Proyectos');
+  window.XLSX.utils.book_append_sheet(wb,ws2,'Observaciones');
+  const fecha = new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
+  const sufijo = tipo !== 'todos' ? `_${tipo.replace(/ /g,'_')}` : '';
+  window.XLSX.writeFile(wb,`RACADAFE_Reporte${sufijo}_${fecha}.xlsx`);
+  showToast(`Excel exportado — ${list.length} proyectos ✓`);
+};
+
+window.goBack = function() { showView('dashboard'); };
+window.showView = function(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(name==='dashboard') document.getElementById('nav-dashboard').classList.add('active');
+  if(name==='reportes') document.getElementById('nav-reportes').classList.add('active');
+  if(name==='pendientes') document.getElementById('nav-pendientes').classList.add('active');
+};
+function calcularBadgePendientes() {
+  if (!currentUser) return;
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  let count = 0;
+  allProjects.forEach(p => {
+    // Instalaciones sin datos — para todos
+    if (p.estado === 'inst_prog' && !p.instalacion?.fecha) count++;
+    // Observaciones asignadas al usuario
+    (p.obs||[]).forEach(o => {
+      if (o.estado !== 'resuelta') {
+        const resps = Array.isArray(o.responsable) ? o.responsable : (o.responsable ? [o.responsable] : []);
+        if (resps.includes(currentUser.nombre)) count++;
+      }
+    });
+  });
+  const badge = document.getElementById('badge-pendientes');
+  if (badge) {
+    badge.style.display = count > 0 ? 'inline' : 'none';
+    badge.textContent = count;
+  }
+}
+
+function renderPendientes() {
+  calcularBadgePendientes();
+  if (!currentUser) return;
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const pendientes = [];
+
+  // Instalaciones sin datos — para todos
+  allProjects.forEach(p => {
+    if (p.estado === 'inst_prog' && !p.instalacion?.fecha) {
+      pendientes.push({ tipo:'inst', proyectoId:p.id, proyectoNombre:p.nombre, proyectoNumero:p.numero, cliente:p.cliente });
+    }
+  });
+
+  // Observaciones asignadas al usuario
+  allProjects.forEach(p => {
+    (p.obs||[]).forEach((o, i) => {
+      if (o.estado !== 'resuelta') {
+        const resps = Array.isArray(o.responsable) ? o.responsable : (o.responsable ? [o.responsable] : []);
+        if (resps.includes(currentUser.nombre)) {
+          pendientes.push({ tipo:'obs', ...o, proyectoId:p.id, proyectoNombre:p.nombre, obsIdx:i });
+        }
+      }
+    });
+  });
+
+  pendientes.sort((a,b) => {
+    if (!a.vencimiento && !b.vencimiento) return 0;
+    if (!a.vencimiento) return 1;
+    if (!b.vencimiento) return -1;
+    return a.vencimiento.localeCompare(b.vencimiento);
+  });
+
+  const el = document.getElementById('pendientes-list');
+  if (!el) return;
+  if (!pendientes.length) {
+    el.innerHTML = '<div class="empty" style="padding:32px 0"><i class="ti ti-check" style="font-size:32px;display:block;margin-bottom:8px;color:var(--prod)"></i>¡No tenés pendientes! 🎉</div>';
+    return;
+  }
+  el.innerHTML = pendientes.map(o => {
+    if (o.tipo === 'inst') {
+      return `
+      <div class="project-card" style="cursor:default;margin-bottom:10px;background:#FFF7ED;border-color:#FED7AA">
+        <div style="font-size:11px;color:#EA580C;font-weight:700;margin-bottom:4px">📅 INSTALACIÓN SIN DATOS</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;cursor:pointer;text-decoration:underline" onclick="openProject('${o.proyectoId}')">${o.proyectoNumero?'#'+o.proyectoNumero+' — ':''}${o.proyectoNombre}</div>
+        <div style="font-size:13px;color:var(--text-secondary)">${o.cliente}</div>
+        <button onclick="openProject('${o.proyectoId}')" class="btn-primary" style="width:100%;margin-top:8px;font-size:12px;padding:6px">Cargar datos de instalación</button>
+      </div>`;
+    }
+    const venc = o.vencimiento ? new Date(o.vencimiento+'T00:00:00') : null;
+    const vencida = venc && venc < hoy;
+    const diff = venc ? Math.ceil((venc-hoy)/(1000*60*60*24)) : null;
+    return `
+    <div class="project-card" style="cursor:default;margin-bottom:10px;background:${vencida?'#FEF2F2':'var(--surface)'}">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;cursor:pointer;text-decoration:underline" onclick="openProject('${o.proyectoId}')">${o.proyectoNombre}</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px">${o.texto}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <div style="font-size:11px;color:var(--text-muted)">Por ${o.usuario||'?'} · ${o.tiempo||''}</div>
+        ${venc ? `<span style="font-size:11px;font-weight:600;color:${vencida?'#DC2626':diff<=3?'#D97706':'var(--text-muted)'}"><i class="ti ti-calendar" style="font-size:12px"></i> ${venc.toLocaleDateString('es-AR')} ${vencida?'⚠️ VENCIDA':diff===0?'⚡ HOY':diff<=3?`⚡ ${diff}d`:''}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.switchTab = function(tab) {
+  showView(tab);
+  if (tab === 'pendientes') renderPendientes();
+  if (tab === 'reportes') renderReports();
+};
+window.openModal = function() { document.getElementById('modal-overlay').classList.add('open'); };
+window.closeModal = function() { document.getElementById('modal-overlay').classList.remove('open'); };
+window.closeModalOutside = function(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); };
+window.showToast = function(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+};
+</script>
+</body>
+</html>
